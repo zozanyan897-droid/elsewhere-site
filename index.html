@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELSEWHERE · Private payments on Elysium</title>
+<meta name="description" content="One address to share. Every payment lands elsewhere. Stealth addresses (ERC-5564) on Elysium, computed in your browser.">
+<meta name="theme-color" content="#EEEBE4">
+<meta property="og:title" content="ELSEWHERE · One address to share. Every payment lands elsewhere.">
+<meta property="og:description" content="Stealth payments on Elysium. ERC-5564. Keys stay in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://__DOMAIN__/">
+<meta property="og:image" content="https://__DOMAIN__/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ELSEWHERE · One address to share. Every payment lands elsewhere.">
+<meta name="twitter:description" content="Stealth payments on Elysium. ERC-5564. Keys stay in your browser.">
+<meta name="twitter:image" content="https://__DOMAIN__/og.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='5' fill='%23141414'/%3E%3Ccircle cx='4.6' cy='7.8' r='2' fill='%23EEEBE4'/%3E%3Cpath d='M7.6 7.8h3l2.8 8h5.2' stroke='%23EEEBE4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16.4 13l3 2.8-3 2.8' stroke='%23FF4A1C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEEBE4;--paper2:#E6E2D9;--card:#F6F4EF;--ink:#141414;--ink2:#4A4740;--muted:#7C776D;
+  --line:rgba(20,20,20,.1);--line2:rgba(20,20,20,.18);--sig:#FF4A1C;--sig-t:rgba(255,74,28,.1);
+  --live:#1F9D61;--warn:#B7791F;--warn-t:rgba(183,121,31,.12);
+  --sans:"Inter Tight",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px;--max:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+::selection{background:var(--sig);color:#fff}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.eyebrow{font:500 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:8px;height:8px;background:var(--sig)}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;line-height:.98}
+.sig{color:var(--sig)}
+.redact{background:var(--ink);color:transparent;border-radius:2px;padding:0 .12em;user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.06;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .15s,background .2s,border-color .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn-ink{background:var(--ink);color:var(--paper)}.btn-ink:hover{background:#000}
+.btn-sig{background:var(--sig);color:#fff}.btn-sig:hover{filter:brightness(1.05)}
+.btn-ghost{border:1px solid var(--line2)}.btn-ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn-sm{height:36px;padding:0 14px;font-size:13.5px}
+.arr{transition:transform .2s}.btn:hover .arr{transform:translateX(3px)}
+.st{display:inline-flex;align-items:center;gap:7px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(31,157,97,.1);color:var(--live);white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.pending{background:var(--warn-t);color:var(--warn)}
+.st.off{background:var(--line);color:var(--muted)}
+
+/* nav */
+header{position:fixed;top:0;left:0;right:0;z-index:50;transition:all .35s}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;max-width:var(--max);margin:0 auto;padding:0 24px;transition:all .35s}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--sans);letter-spacing:.06em}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:28px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.links a:hover{color:var(--sig)}
+.nav-r{display:flex;gap:10px;align-items:center}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center}
+.icon-btn:hover{border-color:var(--ink)}
+header.scrolled{top:12px}
+header.scrolled .nav{max-width:780px;height:58px;border:1px solid var(--line2);border-radius:999px;background:rgba(238,235,228,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:0 8px 0 20px;box-shadow:0 10px 40px rgba(20,20,20,.08)}
+header.scrolled .btn{height:40px}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--paper) 0,rgba(238,235,228,.9) 45%,rgba(238,235,228,.35) 80%),linear-gradient(180deg,var(--paper) 0,transparent 14%),linear-gradient(180deg,transparent 75%,var(--paper))}
+.hero-in{padding:130px 0 90px;width:100%}
+.hero h1{font-size:clamp(46px,6.8vw,100px);margin:26px 0 26px;max-width:12ch}
+.hero h1 .l2{color:var(--muted)}
+.hero h1 .else{position:relative;color:var(--ink)}
+.hero h1 .else::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.07em;background:var(--sig)}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:540px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:34px 0 28px}
+.meta-demo{display:inline-flex;align-items:center;gap:12px;max-width:100%;font:400 13px/1 var(--mono);color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:12px 16px;background:rgba(246,244,239,.7);backdrop-filter:blur(6px);overflow:hidden}
+.meta-demo b{color:var(--sig);font-weight:500;flex:none}
+.meta-demo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fade{opacity:0;transform:translateY(14px);animation:in .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+
+/* strip */
+.strip{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);background:var(--ink);color:var(--paper);display:flex;overflow:hidden;font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.strip .fix{padding:16px 20px;display:flex;gap:10px;align-items:center;white-space:nowrap;border-right:1px solid rgba(238,235,228,.18);background:var(--ink);z-index:1}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--sig);animation:pulse 2s infinite}.dot.off{background:#777;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,74,28,.6)}70%{box-shadow:0 0 0 8px rgba(255,74,28,0)}100%{box-shadow:0 0 0 0 rgba(255,74,28,0)}}
+.track{display:flex;white-space:nowrap;animation:marq 46s linear infinite;color:rgba(238,235,228,.66);padding:16px 0}
+.strip:hover .track{animation-play-state:paused}
+.track span{padding:0 22px}.track span::after{content:"↳";margin-left:44px;color:var(--sig)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+section.block{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end;padding-bottom:34px;border-bottom:1px solid var(--line2);margin-bottom:40px}
+.sec-head h2{font-size:clamp(38px,5.2vw,68px);margin-top:18px}
+.sec-head p{color:var(--ink2);font-size:15.5px;max-width:420px;justify-self:end}
+
+/* app */
+.app{border:1px solid var(--ink);border-radius:20px;background:var(--card);overflow:hidden;box-shadow:0 30px 80px -40px rgba(20,20,20,.35)}
+.app-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line2);background:var(--paper)}
+.tabs{display:flex;gap:4px;background:var(--paper2);padding:4px;border-radius:999px}
+.tab{font:600 14px/1 var(--sans);padding:11px 18px;border-radius:999px;color:var(--ink2)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.wallet{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:9px 12px;background:var(--card)}
+.pane{display:none;padding:34px 32px 36px}
+.pane.on{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.pane h3{font-size:30px;letter-spacing:-.03em;margin-bottom:10px}
+.pane .lead{color:var(--ink2);font-size:15.5px;margin-bottom:22px;max-width:460px}
+.lbl{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 9px;display:flex;justify-content:space-between;gap:10px}
+.field{width:100%;border:1px solid var(--line2);background:var(--paper);border-radius:12px;padding:14px 14px;font:400 13.5px/1.45 var(--mono);outline:none;resize:vertical}
+.field:focus{border-color:var(--ink)}
+.out{font:400 13px/1.55 var(--mono);word-break:break-all;background:var(--paper);border:1px dashed var(--line2);border-radius:12px;padding:14px;color:var(--ink)}
+.out.empty{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.side{border-left:1px solid var(--line2);padding-left:40px;display:flex;flex-direction:column;gap:14px}
+.qr{width:200px;height:200px;border:1px solid var(--line2);border-radius:12px;background:var(--paper);display:grid;place-items:center;padding:10px}
+.qr svg{width:100%;height:100%}
+.qr .ph{font:400 12px/1.4 var(--mono);color:var(--muted);text-align:center;padding:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font:400 13px/1.4 var(--mono)}
+.kv dt{color:var(--muted)}.kv dd{word-break:break-all;text-align:right}
+.note{font-size:13.5px;color:var(--ink2);border-left:2px solid var(--sig);padding:2px 0 2px 12px}
+.note.warn{border-color:var(--warn)}
+.steps-log{display:grid;gap:10px}
+.sl{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:400 13px/1.35 var(--mono);background:var(--paper)}
+.sl a{color:var(--sig);border-bottom:1px solid currentColor}
+.found{display:grid;gap:10px;max-height:420px;overflow:auto}
+.fi{border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--paper);font:400 13px/1.45 var(--mono)}
+.fi .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fi .bal{font:600 20px/1 var(--sans);letter-spacing:-.02em}
+.fi .key{margin-top:10px;word-break:break-all;background:var(--ink);color:var(--paper);padding:10px;border-radius:8px;display:none}
+.fi .key.on{display:block}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--sig);transition:width .2s}
+.amt{display:flex;align-items:center;border:1px solid var(--line2);border-radius:12px;background:var(--paper);overflow:hidden}
+.amt input{flex:1;border:0;background:none;padding:14px;font:600 22px/1 var(--sans);outline:none;min-width:0}
+.amt span{padding:0 14px;font:500 12px/1 var(--mono);color:var(--muted)}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.step{padding:30px 28px 34px;border-right:1px solid var(--line2)}
+.step:last-child{border-right:0}
+.step .n{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--mono);color:var(--sig)}
+.step .n i{flex:1;height:1px;background:var(--line2)}
+.step h3{font-size:30px;margin:26px 0 12px}
+.step p{color:var(--ink2);font-size:15px}
+.step code{font:400 12.5px var(--mono);background:var(--paper2);padding:2px 5px;border-radius:4px}
+
+/* public vs hidden */
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.ph-col{padding:28px 30px}
+.ph-col+.ph-col{border-left:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+.ph-col h3{font-size:28px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+.ph-col ul{list-style:none;display:grid}
+.ph-col li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line2);font-size:15.5px}
+.ph-col+.ph-col li{border-color:rgba(238,235,228,.16)}
+.ph-col li span:last-child{font:400 12.5px var(--mono);color:var(--muted);text-align:right}
+.ph-col+.ph-col li span:last-child{color:rgba(238,235,228,.5)}
+.caveat{margin-top:18px;font-size:14.5px;color:var(--ink2);max-width:820px}
+
+/* token */
+.token-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:start}
+.big{font:700 clamp(84px,13vw,180px)/.85 var(--sans);letter-spacing:-.06em}
+.big span{color:var(--sig)}
+.token-copy{font:500 clamp(20px,2vw,25px)/1.3 var(--sans);letter-spacing:-.015em}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0}
+.flow span{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:10px 13px}
+.flow b{color:var(--sig);font-weight:400}
+.ca{display:inline-flex;align-items:stretch;border:1px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden;max-width:100%}
+.ca .k{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--sig);padding:0 12px 0 16px;display:flex;align-items:center}
+.ca .v{font:400 13px/1 var(--mono);padding:0 12px 0 0;display:flex;align-items:center;white-space:nowrap}
+.ca button,.ca a{font:500 12px/1 var(--mono);padding:13px 14px;border-left:1px solid var(--line2);display:flex;align-items:center;white-space:nowrap}
+.ca button:hover,.ca a:hover{background:var(--sig-t)}
+.ca .buy{background:var(--ink);color:var(--paper)}.ca .buy:hover{background:#000}
+.ca [aria-disabled=true]{opacity:.45;pointer-events:none}
+.roadmap{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.rm{background:var(--paper);padding:20px 22px}
+.rm .k{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.rm .v{font:600 19px/1.25 var(--sans);letter-spacing:-.02em;margin-top:12px}
+
+/* contracts */
+.tbl{border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.tr{display:grid;grid-template-columns:1.3fr 1.3fr auto auto;gap:20px;align-items:center;padding:18px 22px;border-top:1px solid var(--line2)}
+.tr:first-child{border-top:0}
+.tr.h{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+.tr .nm{font:600 18px/1.2 var(--sans);letter-spacing:-.02em}
+.tr .ds{font-size:13px;color:var(--muted);margin-top:3px}
+.tr .ad{font:400 13px/1 var(--mono);color:var(--ink2)}
+.xl{font:500 12px/1 var(--mono);border-bottom:1px solid var(--line2);padding-bottom:3px;text-align:right}.xl:hover{color:var(--sig);border-color:var(--sig)}
+.blockline{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;font:400 12px/1.5 var(--mono);color:var(--muted)}
+
+/* faq */
+.faq{border-top:1px solid var(--ink)}
+details{border-bottom:1px solid var(--line2)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 2px;font:600 clamp(19px,2vw,23px)/1.25 var(--sans);letter-spacing:-.02em}
+summary::-webkit-details-marker{display:none}
+summary .pm{font:400 20px/1 var(--mono);color:var(--sig);transition:transform .3s;flex:none}
+details[open] summary .pm{transform:rotate(45deg)}
+details p{color:var(--ink2);padding:0 2px 26px;max-width:780px}
+
+/* closing + footer */
+.closing{text-align:center;padding:140px 0 70px;overflow:hidden}
+.closing h2{font-size:clamp(46px,7.6vw,108px)}
+.closing .cta-row{justify-content:center}
+.wm{font:700 clamp(60px,15.5vw,250px)/.8 var(--sans);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px var(--line2);text-align:center;margin-top:50px;white-space:nowrap;user-select:none}
+footer{background:var(--ink);color:var(--paper);padding:64px 0 32px}
+.foot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+.foot h4{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(238,235,228,.5);margin-bottom:18px}
+.foot ul{list-style:none;display:grid;gap:11px;font-size:14.5px;color:rgba(238,235,228,.8)}
+.foot ul a:hover{color:var(--sig)}
+.foot .tag{font:700 clamp(26px,3vw,36px)/1.05 var(--sans);letter-spacing:-.03em;margin:18px 0 18px}
+.foot .tag span{color:var(--sig)}
+.fine{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid rgba(238,235,228,.14);margin-top:52px;padding-top:24px;font:400 12px/1.6 var(--mono);color:rgba(238,235,228,.5)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.on{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;font:500 12px/1.3 var(--mono);letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;transition:all .3s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .links{display:none}
+  .sec-head{grid-template-columns:1fr}.sec-head p{justify-self:start}
+  .pane.on{grid-template-columns:1fr;gap:28px}.side{border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:24px}
+  .steps{grid-template-columns:1fr}.step{border-right:0;border-bottom:1px solid var(--line2)}.step:last-child{border-bottom:0}
+  .ph-grid{grid-template-columns:1fr}.ph-col+.ph-col{border-left:0;border-top:1px solid var(--ink)}
+  .token-grid{grid-template-columns:1fr;gap:26px}
+  .roadmap{grid-template-columns:1fr}
+  .tr{grid-template-columns:1fr auto;gap:10px 14px}.tr.h{display:none}.tr>div:first-child{grid-column:1/-1}
+  .foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}
+  section.block{padding:84px 0}
+  .hero::after{background:linear-gradient(180deg,rgba(238,235,228,.55),rgba(238,235,228,.9) 45%,var(--paper))}
+}
+@media (max-width:560px){
+  .wrap,.nav{padding:0 18px}
+  .nav-r .icon-btn{display:none}
+  header.scrolled{top:8px}header.scrolled .nav{margin:0 10px;padding:0 6px 0 16px}
+  .pane{padding:24px 18px 28px}
+  .app-top{padding:12px}.tabs{width:100%}.tab{flex:1;padding:11px 8px}
+  .ca{display:flex;width:100%}.ca .v{display:none}.ca button,.ca a{flex:1 1 auto;justify-content:center;padding:13px 9px;font-size:11px}
+  .qr{width:100%;max-width:240px;height:auto;aspect-ratio:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.fade{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <nav class="nav">
+    <a class="brand" href="#top" aria-label="ELSEWHERE home">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="4" cy="7.5" r="2.4" fill="#141414"/><path d="M7.5 7.5h3.5l3.2 9H20" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.8 13.2l3.4 3.3-3.4 3.3" stroke="#FF4A1C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ELSEWHERE
+    </a>
+    <div class="links"><a href="#app">App</a><a href="#how">How it works</a><a href="#public">Public vs hidden</a><a href="#token">$ELSE</a><a href="#faq">FAQ</a></div>
+    <div class="nav-r">
+      <a class="icon-btn" data-href="X" target="_blank" rel="noopener" aria-label="X"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2Zm-1.2 18h1.9L7 3.9H5L17.7 20Z"/></svg></a>
+      <a class="btn btn-ink" href="#app">Get your address</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <div class="eyebrow fade" style="animation-delay:.1s">Stealth payments · ERC-5564 · Elysium</div>
+    <h1 class="fade" style="animation-delay:.2s">One address to share. <span class="l2">Every payment lands <span class="else">elsewhere.</span></span></h1>
+    <p class="sub fade" style="animation-delay:.32s">Share one meta-address. Each payer's browser derives a fresh one-time address that only you can find and spend. No mixer. No pool. Just math.</p>
+    <div class="cta-row fade" style="animation-delay:.44s">
+      <a class="btn btn-sig" href="#app" data-go="get">Get your address <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="#app" data-go="pay">Pay someone</a>
+      <a class="btn btn-ghost" href="#app" data-go="receive">Scan for payments</a>
+    </div>
+    <div class="meta-demo fade" style="animation-delay:.56s" aria-label="Example one-time address"><b>NEXT ADDRESS</b><span id="demoAddr">0x…</span></div>
+  </div>
+</section>
+
+<div class="strip" aria-label="Live strip">
+  <div class="fix"><span class="dot off" id="dot"></span>Elysium block <b id="blk">—</b></div>
+  <div class="track" id="track"></div>
+</div>
+
+<!-- ========== APP ========== -->
+<section class="block" id="app">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">The app</span><h2>Get paid. <span class="sig">Stay unlinked.</span></h2></div>
+      <p>Everything runs in this page. Your keys are derived from one signature and live only in this tab's memory. Close the tab and they are gone. Sign again to get the same keys back.</p>
+    </div>
+    <div class="app reveal">
+      <div class="app-top">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="get">Get address</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="pay">Pay</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="receive">Receive</button>
+        </div>
+        <div class="wallet">
+          <span class="chip"><span class="dot off" id="netDot"></span><span id="netLbl">Elysium · 99901</span></span>
+          <button class="btn btn-ink btn-sm" id="connectBtn">Connect wallet</button>
+        </div>
+      </div>
+
+      <!-- GET -->
+      <div class="pane on" data-pane="get">
+        <div>
+          <h3>Your stealth meta-address</h3>
+          <p class="lead">Sign one fixed message. The signature is hashed into a spending key and a viewing key. Only the two public keys go into your meta-address.</p>
+          <button class="btn btn-ink" id="deriveBtn">Sign &amp; derive keys</button>
+          <div class="lbl">Meta-address <span>st:eth · spend ‖ view</span></div>
+          <div class="out empty" id="metaOut">Not derived yet.</div>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" id="copyMeta" disabled>Copy meta-address</button>
+            <button class="btn btn-ghost btn-sm" id="copyLink" disabled>Copy pay link</button>
+          </div>
+          <p class="note" style="margin-top:22px">Signing is free and sends nothing. Only sign this message on the ELSEWHERE site. Anyone holding the signature can see and spend your stealth payments.</p>
+        </div>
+        <div class="side">
+          <div class="lbl" style="margin-top:0">Pay link QR</div>
+          <div class="qr" id="qr"><div class="ph">Your QR appears here after you derive keys.</div></div>
+          <dl class="kv"><dt>Scheme</dt><dd>ERC-5564 · 1 (secp256k1)</dd><dt>Chain</dt><dd>Elysium · 99901</dd><dt>Keys stored</dt><dd>nowhere (tab memory)</dd></dl>
+        </div>
+      </div>
+
+      <!-- PAY -->
+      <div class="pane" data-pane="pay">
+        <div>
+          <h3>Pay a meta-address</h3>
+          <p class="lead">Paste someone's <span class="mono">st:eth:0x…</span> or open their pay link. Your browser computes a fresh one-time address for this payment only.</p>
+          <div class="lbl">Recipient meta-address</div>
+          <textarea class="field" id="payMeta" rows="3" placeholder="st:eth:0x…"></textarea>
+          <div class="lbl">Amount <span id="capLbl">cap</span></div>
+          <div class="amt"><input id="payAmt" inputmode="decimal" placeholder="0.10" autocomplete="off"><span>HYPE</span></div>
+          <div class="row"><button class="btn btn-ghost btn-sm" id="previewBtn">Compute one-time address</button></div>
+          <div class="row"><button class="btn btn-sig" id="payBtn" disabled>Send &amp; announce</button></div>
+          <p class="note warn" id="payNote" style="margin-top:18px;display:none"></p>
+        </div>
+        <div class="side">
+          <div class="lbl" style="margin-top:0">This payment</div>
+          <dl class="kv" id="payKv"><dt>One-time address</dt><dd>—</dd><dt>Ephemeral key</dt><dd>—</dd><dt>View tag</dt><dd>—</dd></dl>
+          <div class="lbl">Steps</div>
+          <div class="steps-log">
+            <div class="sl"><span>1 · Send HYPE to one-time address</span><span id="s1" class="st off">waiting</span></div>
+            <div class="sl"><span>2 · Announce on ERC-5564 Announcer</span><span id="s2" class="st off">waiting</span></div>
+          </div>
+          <p class="note">Two transactions. The announcement holds the ephemeral public key and view tag, so the recipient can find the payment. Amount and your wallet are public.</p>
+        </div>
+      </div>
+
+      <!-- RECEIVE -->
+      <div class="pane" data-pane="receive">
+        <div>
+          <h3>Find your payments</h3>
+          <p class="lead">Your viewing key checks each announcement's view tag (fast), then the full shared secret. Matches are payments to you.</p>
+          <div class="row" style="margin-top:0"><button class="btn btn-ink" id="scanBtn">Sign &amp; scan</button><span class="mono" style="font-size:12px;color:var(--muted)" id="scanLbl"></span></div>
+          <div class="bar"><i id="scanBar"></i></div>
+          <p class="note warn" style="margin-top:22px">Moving funds to your main wallet links them back to you. Keep them at the one-time address, or move them with fresh gas and some time in between.</p>
+        </div>
+        <div class="side">
+          <div class="lbl" style="margin-top:0">Found <span id="foundN">0</span></div>
+          <div class="found" id="found"><div class="out empty">Nothing scanned yet.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== HOW ========== -->
+<section class="block" id="how" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">How it works</span><h2>A new address for every payment. <span class="sig">Only you can find them.</span></h2></div>
+      <p>Standard ERC-5564, scheme 1. The same math Umbra and other stealth-address wallets use, running on Elysium.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><div class="n">01 <i></i> ↳</div><h3>Share once</h3><p>You publish a meta-address: two public keys, spend and view. Put it in your bio, or send the link or the QR.</p></div>
+      <div class="step"><div class="n">02 <i></i> ↳</div><h3>They pay elsewhere</h3><p>The payer's browser picks a random ephemeral key and does ECDH with your view key. That gives a one-time address nobody has seen before. HYPE goes there, and <code>announce()</code> posts the ephemeral key.</p></div>
+      <div class="step"><div class="n">03 <i></i> ●</div><h3>You find it</h3><p>Your view key scans announcements. The 1-byte view tag skips 255/256 of them. For a match, your browser computes the one-time private key so you can spend.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PUBLIC VS HIDDEN ========== -->
+<section class="block" id="public">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">Honest by default</span><h2>Amounts are public. <span class="sig">Who got paid isn't.</span></h2></div>
+      <p>Stealth addresses break the link between you and the payments you receive. They do not hide that a payment happened.</p>
+    </div>
+    <div class="ph-grid reveal">
+      <div class="ph-col"><h3>Public <span class="st pending">on-chain</span></h3><ul>
+        <li><span>Amount and token (HYPE)</span><span>visible</span></li>
+        <li><span>The payer's wallet</span><span>visible</span></li>
+        <li><span>The one-time address</span><span>visible</span></li>
+        <li><span>That an announcement was made, and when</span><span>visible</span></li>
+      </ul></div>
+      <div class="ph-col"><h3>Hidden <span class="st" style="background:rgba(255,74,28,.16);color:#FF4A1C">math</span></h3><ul>
+        <li><span>That the one-time address is yours</span><span>needs your view key</span></li>
+        <li><span>That two payments went to the same person</span><span>unlinkable</span></li>
+        <li><span>Your main wallet</span><span>until you move funds to it</span></li>
+        <li><span>Your keys</span><span>never leave the tab</span></li>
+      </ul></div>
+    </div>
+    <p class="caveat reveal">Not a mixer and not a pool. Nothing is pooled or shuffled, and no amount is hidden. Timing, amounts and how you spend can still link things. Treat it as better privacy, not perfect anonymity.</p>
+  </div>
+</section>
+
+<!-- ========== TOKEN ========== -->
+<section class="block" id="token" style="background:var(--paper2)">
+  <div class="wrap">
+    <div class="sec-head reveal" style="border:0;margin-bottom:10px"><div><span class="eyebrow">The token</span></div></div>
+    <div class="token-grid reveal">
+      <div class="big"><span>$</span>ELSE</div>
+      <div>
+        <p class="token-copy">$ELSE launches on Montra, paired with HYPE. The app is free and takes no fee. Creator fees from $ELSE trading go to a 2-of-3 Safe and are used for weekly buyback-and-burn, with every transaction posted. No yield is promised to holders.</p>
+        <div class="flow"><span>Creator fees (HYPE)</span><b>→</b><span>2-of-3 Safe</span><b>→</b><span>Weekly buyback</span><b>→</b><span>Burn · tx posted</span></div>
+        <div class="ca" id="caPill">
+          <span class="k">$ELSE</span><span class="v" id="caText">CA TBA</span>
+          <button type="button" id="caCopy">Copy</button>
+          <a id="caExp" target="_blank" rel="noopener">Explorer</a>
+          <a class="buy" id="caBuy" target="_blank" rel="noopener">Trade on Montra</a>
+        </div>
+        <p class="note warn" style="margin-top:18px">Until the CA is posted here and on X, any "$ELSE" token is not ours.</p>
+      </div>
+    </div>
+    <div class="roadmap reveal">
+      <div class="rm"><div class="k">Live <span class="st">v1</span></div><div class="v">Meta-address, pay, scan, export. HYPE only. Capped.</div></div>
+      <div class="rm"><div class="k">Roadmap <span class="st pending">not built</span></div><div class="v">Readable names like <span class="mono" style="font-size:16px">name.else</span> for holders.</div></div>
+      <div class="rm"><div class="k">Roadmap <span class="st pending">not built</span></div><div class="v">Gas-free receiving through a relayer, so funds never touch your main wallet.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CONTRACTS ========== -->
+<section class="block" id="contracts">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow">Contracts &amp; status</span><h2>What is live. <span class="sig">What is not.</span></h2></div>
+      <p>Every address opens on the Elysium explorer. Amber means not deployed or not switched on yet.</p>
+    </div>
+    <div class="tbl reveal" id="ctbl"></div>
+    <div class="blockline"><span id="rpcLbl">Reading Elysium…</span><span>Chain 99901 · <a class="xl" data-href="EXPLORER" target="_blank" rel="noopener">explorer ↗</a></span></div>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section class="block" id="faq" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal" style="border:0"><div><span class="eyebrow">FAQ</span><h2>Short answers.</h2></div><p>Still unsure? Ask on X. The code is this page, so view the source.</p></div>
+    <div class="faq reveal">
+      <details><summary><span>Is this a mixer?</span><span class="pm">+</span></summary><p>No. Nothing is pooled, mixed or delayed. Each payment goes straight from the payer to a new address that only the recipient can find. The amount and the payer stay public.</p></details>
+      <details><summary><span>Where are my keys?</span><span class="pm">+</span></summary><p>Nowhere. They're derived from your signature, held in this tab's memory and dropped when you close it. Sign the same message with the same wallet and you get the same keys back. Nothing is sent to any server. This site has no server.</p></details>
+      <details><summary><span>How do I spend what I received?</span><span class="pm">+</span></summary><p>In Receive, open a payment and click "Export key". Import that private key into a wallet, add a little HYPE for gas, and spend. If you move the funds to your main wallet, that move links the two. Spend from the one-time address, or wait and use fresh gas.</p></details>
+      <details><summary><span>Why two transactions?</span><span class="pm">+</span></summary><p>The standard ERC-5564 Announcer is not payable. So one transaction sends HYPE to the one-time address, and a second one posts the announcement. If the announcement fails, use "Retry announcement" so the recipient can find the payment.</p></details>
+      <details><summary><span>What is ERC-5564?</span><span class="pm">+</span></summary><p>The Ethereum standard for stealth addresses. Scheme 1 uses secp256k1, the same curve as your wallet. Meta-addresses look like <span class="mono">st:eth:0x</span> + 66 bytes. ELSEWHERE uses the standard as written, on Elysium.</p></details>
+      <details><summary><span>Is it audited? Are there limits?</span><span class="pm">+</span></summary><p>Not audited. The app caps each payment in v1. The Announcer is the tiny standard contract: it only emits an event and has no owner and no funds. Use small amounts.</p></details>
+      <details><summary><span>What does $ELSE do?</span><span class="pm">+</span></summary><p>In v1, its creator fees fund buyback-and-burn through a 2-of-3 Safe. Holder perks (names, gas-free receiving) are roadmap items, not built yet. It is not an investment, and nothing here promises returns.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap reveal">
+    <span class="eyebrow">Your public address is a diary</span>
+    <h2 style="margin-top:22px">Stop handing it out.</h2>
+    <div class="cta-row"><a class="btn btn-sig" href="#app" data-go="get">Get your address <span class="arr">→</span></a><button class="btn btn-ghost" type="button" id="addChain">Add Elysium to wallet</button></div>
+  </div>
+  <div class="wm" aria-hidden="true">ELSEWHERE</div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="brand"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="4" cy="7.5" r="2.4" fill="#EEEBE4"/><path d="M7.5 7.5h3.5l3.2 9H20" stroke="#EEEBE4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.8 13.2l3.4 3.3-3.4 3.3" stroke="#FF4A1C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ELSEWHERE</div>
+        <p class="tag">Capped. Unaudited. <span>Not a mixer.</span></p>
+        <div id="fpills" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      </div>
+      <div><h4>App</h4><ul><li><a href="#app" data-go="get">Get address</a></li><li><a href="#app" data-go="pay">Pay</a></li><li><a href="#app" data-go="receive">Receive</a></li></ul></div>
+      <div><h4>Token</h4><ul><li><a id="fBuy" target="_blank" rel="noopener">Montra</a></li><li><a href="#token">$ELSE</a></li><li><a href="#contracts">Contracts</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a data-href="X" target="_blank" rel="noopener">X</a></li><li><a href="https://eips.ethereum.org/EIPS/eip-5564" target="_blank" rel="noopener">ERC-5564</a></li><li><a href="#" id="addChain2">Add Elysium</a></li></ul></div>
+    </div>
+    <div class="fine"><span>© 2026 ELSEWHERE · Built on Elysium · Chain 99901</span><span>No server, no cookies, no tracking. Keys never leave your browser. Not financial advice.</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>(()=>{var br=Object.create;var ve=Object.defineProperty;var wr=Object.getOwnPropertyDescriptor;var vr=Object.getOwnPropertyNames;var yr=Object.getPrototypeOf,mr=Object.prototype.hasOwnProperty;var Br=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(r){throw e=0,r}};var Er=(t,e,r,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of vr(e))!mr.call(t,i)&&i!==r&&ve(t,i,{get:()=>e[i],enumerable:!(n=wr(e,i))||n.enumerable});return t};var Ar=(t,e,r)=>(r=t!=null?br(yr(t)):{},Er(e||!t||!t.__esModule?ve(r,"default",{value:t,enumerable:!0}):r,t));var gr=Br((dr,xr)=>{var hr=(function(){var t=function(L,A){var f=236,d=17,l=L,b=r[A],a=null,o=0,v=null,h=[],w={},S=function(p,y){o=l*4+17,a=(function(x){for(var m=new Array(x),B=0;B<x;B+=1){m[B]=new Array(x);for(var T=0;T<x;T+=1)m[B][T]=null}return m})(o),N(0,0),N(o-7,0),N(0,o-7),H(),_(),R(p,y),l>=7&&P(p),v==null&&(v=z(l,b,h)),q(v,y)},N=function(p,y){for(var x=-1;x<=7;x+=1)if(!(p+x<=-1||o<=p+x))for(var m=-1;m<=7;m+=1)y+m<=-1||o<=y+m||(0<=x&&x<=6&&(m==0||m==6)||0<=m&&m<=6&&(x==0||x==6)||2<=x&&x<=4&&2<=m&&m<=4?a[p+x][y+m]=!0:a[p+x][y+m]=!1)},E=function(){for(var p=0,y=0,x=0;x<8;x+=1){S(!0,x);var m=i.getLostPoint(w);(x==0||p>m)&&(p=m,y=x)}return y},_=function(){for(var p=8;p<o-8;p+=1)a[p][6]==null&&(a[p][6]=p%2==0);for(var y=8;y<o-8;y+=1)a[6][y]==null&&(a[6][y]=y%2==0)},H=function(){for(var p=i.getPatternPosition(l),y=0;y<p.length;y+=1)for(var x=0;x<p.length;x+=1){var m=p[y],B=p[x];if(a[m][B]==null)for(var T=-2;T<=2;T+=1)for(var U=-2;U<=2;U+=1)T==-2||T==2||U==-2||U==2||T==0&&U==0?a[m+T][B+U]=!0:a[m+T][B+U]=!1}},P=function(p){for(var y=i.getBCHTypeNumber(l),x=0;x<18;x+=1){var m=!p&&(y>>x&1)==1;a[Math.floor(x/3)][x%3+o-8-3]=m}for(var x=0;x<18;x+=1){var m=!p&&(y>>x&1)==1;a[x%3+o-8-3][Math.floor(x/3)]=m}},R=function(p,y){for(var x=b<<3|y,m=i.getBCHTypeInfo(x),B=0;B<15;B+=1){var T=!p&&(m>>B&1)==1;B<6?a[B][8]=T:B<8?a[B+1][8]=T:a[o-15+B][8]=T}for(var B=0;B<15;B+=1){var T=!p&&(m>>B&1)==1;B<8?a[8][o-B-1]=T:B<9?a[8][15-B-1+1]=T:a[8][15-B-1]=T}a[o-8][8]=!p},q=function(p,y){for(var x=-1,m=o-1,B=7,T=0,U=i.getMaskFunction(y),M=o-1;M>0;M-=2)for(M==6&&(M-=1);;){for(var G=0;G<2;G+=1)if(a[m][M-G]==null){var Y=!1;T<p.length&&(Y=(p[T]>>>B&1)==1);var D=U(m,M-G);D&&(Y=!Y),a[m][M-G]=Y,B-=1,B==-1&&(T+=1,B=7)}if(m+=x,m<0||o<=m){m-=x,x=-x;break}}},j=function(p,y){for(var x=0,m=0,B=0,T=new Array(y.length),U=new Array(y.length),M=0;M<y.length;M+=1){var G=y[M].dataCount,Y=y[M].totalCount-G;m=Math.max(m,G),B=Math.max(B,Y),T[M]=new Array(G);for(var D=0;D<T[M].length;D+=1)T[M][D]=255&p.getBuffer()[D+x];x+=G;var tt=i.getErrorCorrectPolynomial(Y),it=u(T[M],tt.getLength()-1),pe=it.mod(tt);U[M]=new Array(tt.getLength()-1);for(var D=0;D<U[M].length;D+=1){var be=D+pe.getLength()-U[M].length;U[M][D]=be>=0?pe.getAt(be):0}}for(var we=0,D=0;D<y.length;D+=1)we+=y[D].totalCount;for(var Zt=new Array(we),Ct=0,D=0;D<m;D+=1)for(var M=0;M<y.length;M+=1)D<T[M].length&&(Zt[Ct]=T[M][D],Ct+=1);for(var D=0;D<B;D+=1)for(var M=0;M<y.length;M+=1)D<U[M].length&&(Zt[Ct]=U[M][D],Ct+=1);return Zt},z=function(p,y,x){for(var m=g.getRSBlocks(p,y),B=c(),T=0;T<x.length;T+=1){var U=x[T];B.put(U.getMode(),4),B.put(U.getLength(),i.getLengthInBits(U.getMode(),p)),U.write(B)}for(var M=0,T=0;T<m.length;T+=1)M+=m[T].dataCount;if(B.getLengthInBits()>M*8)throw"code length overflow. ("+B.getLengthInBits()+">"+M*8+")";for(B.getLengthInBits()+4<=M*8&&B.put(0,4);B.getLengthInBits()%8!=0;)B.putBit(!1);for(;!(B.getLengthInBits()>=M*8||(B.put(f,8),B.getLengthInBits()>=M*8));)B.put(d,8);return j(B,m)};w.addData=function(p,y){y=y||"Byte";var x=null;switch(y){case"Numeric":x=I(p);break;case"Alphanumeric":x=O(p);break;case"Byte":x=k(p);break;case"Kanji":x=V(p);break;default:throw"mode:"+y}h.push(x),v=null},w.isDark=function(p,y){if(p<0||o<=p||y<0||o<=y)throw p+","+y;return a[p][y]},w.getModuleCount=function(){return o},w.make=function(){if(l<1){for(var p=1;p<40;p++){for(var y=g.getRSBlocks(p,b),x=c(),m=0;m<h.length;m++){var B=h[m];x.put(B.getMode(),4),x.put(B.getLength(),i.getLengthInBits(B.getMode(),p)),B.write(x)}for(var T=0,m=0;m<y.length;m++)T+=y[m].dataCount;if(x.getLengthInBits()<=T*8)break}l=p}S(!1,E())},w.createTableTag=function(p,y){p=p||2,y=typeof y>"u"?p*4:y;var x="";x+='<table style="',x+=" border-width: 0px; border-style: none;",x+=" border-collapse: collapse;",x+=" padding: 0px; margin: "+y+"px;",x+='">',x+="<tbody>";for(var m=0;m<w.getModuleCount();m+=1){x+="<tr>";for(var B=0;B<w.getModuleCount();B+=1)x+='<td style="',x+=" border-width: 0px; border-style: none;",x+=" border-collapse: collapse;",x+=" padding: 0px; margin: 0px;",x+=" width: "+p+"px;",x+=" height: "+p+"px;",x+=" background-color: ",x+=w.isDark(m,B)?"#000000":"#ffffff",x+=";",x+='"/>';x+="</tr>"}return x+="</tbody>",x+="</table>",x},w.createSvgTag=function(p,y,x,m){var B={};typeof arguments[0]=="object"&&(B=arguments[0],p=B.cellSize,y=B.margin,x=B.alt,m=B.title),p=p||2,y=typeof y>"u"?p*4:y,x=typeof x=="string"?{text:x}:x||{},x.text=x.text||null,x.id=x.text?x.id||"qrcode-description":null,m=typeof m=="string"?{text:m}:m||{},m.text=m.text||null,m.id=m.text?m.id||"qrcode-title":null;var T=w.getModuleCount()*p+y*2,U,M,G,Y,D="",tt;for(tt="l"+p+",0 0,"+p+" -"+p+",0 0,-"+p+"z ",D+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',D+=B.scalable?"":' width="'+T+'px" height="'+T+'px"',D+=' viewBox="0 0 '+T+" "+T+'" ',D+=' preserveAspectRatio="xMinYMin meet"',D+=m.text||x.text?' role="img" aria-labelledby="'+J([m.id,x.id].join(" ").trim())+'"':"",D+=">",D+=m.text?'<title id="'+J(m.id)+'">'+J(m.text)+"</title>":"",D+=x.text?'<description id="'+J(x.id)+'">'+J(x.text)+"</description>":"",D+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',D+='<path d="',G=0;G<w.getModuleCount();G+=1)for(Y=G*p+y,U=0;U<w.getModuleCount();U+=1)w.isDark(G,U)&&(M=U*p+y,D+="M"+M+","+Y+tt);return D+='" stroke="transparent" fill="black"/>',D+="</svg>",D},w.createDataURL=function(p,y){p=p||2,y=typeof y>"u"?p*4:y;var x=w.getModuleCount()*p+y*2,m=y,B=x-y;return W(x,x,function(T,U){if(m<=T&&T<B&&m<=U&&U<B){var M=Math.floor((T-m)/p),G=Math.floor((U-m)/p);return w.isDark(G,M)?0:1}else return 1})},w.createImgTag=function(p,y,x){p=p||2,y=typeof y>"u"?p*4:y;var m=w.getModuleCount()*p+y*2,B="";return B+="<img",B+=' src="',B+=w.createDataURL(p,y),B+='"',B+=' width="',B+=m,B+='"',B+=' height="',B+=m,B+='"',x&&(B+=' alt="',B+=J(x),B+='"'),B+="/>",B};var J=function(p){for(var y="",x=0;x<p.length;x+=1){var m=p.charAt(x);switch(m){case"<":y+="&lt;";break;case">":y+="&gt;";break;case"&":y+="&amp;";break;case'"':y+="&quot;";break;default:y+=m;break}}return y},nt=function(p){var y=1;p=typeof p>"u"?y*2:p;var x=w.getModuleCount()*y+p*2,m=p,B=x-p,T,U,M,G,Y,D={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},tt={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},it="";for(T=0;T<x;T+=2){for(M=Math.floor((T-m)/y),G=Math.floor((T+1-m)/y),U=0;U<x;U+=1)Y="\u2588",m<=U&&U<B&&m<=T&&T<B&&w.isDark(M,Math.floor((U-m)/y))&&(Y=" "),m<=U&&U<B&&m<=T+1&&T+1<B&&w.isDark(G,Math.floor((U-m)/y))?Y+=" ":Y+="\u2588",it+=p<1&&T+1>=B?tt[Y]:D[Y];it+=`
+`}return x%2&&p>0?it.substring(0,it.length-x-1)+Array(x+1).join("\u2580"):it.substring(0,it.length-1)};return w.createASCII=function(p,y){if(p=p||1,p<2)return nt(y);p-=1,y=typeof y>"u"?p*2:y;var x=w.getModuleCount()*p+y*2,m=y,B=x-y,T,U,M,G,Y=Array(p+1).join("\u2588\u2588"),D=Array(p+1).join("  "),tt="",it="";for(T=0;T<x;T+=1){for(M=Math.floor((T-m)/p),it="",U=0;U<x;U+=1)G=1,m<=U&&U<B&&m<=T&&T<B&&w.isDark(M,Math.floor((U-m)/p))&&(G=0),it+=G?Y:D;for(M=0;M<p;M+=1)tt+=it+`
+`}return tt.substring(0,tt.length-1)},w.renderTo2dContext=function(p,y){y=y||2;for(var x=w.getModuleCount(),m=0;m<x;m++)for(var B=0;B<x;B++)p.fillStyle=w.isDark(m,B)?"black":"white",p.fillRect(m*y,B*y,y,y)},w};t.stringToBytesFuncs={default:function(L){for(var A=[],f=0;f<L.length;f+=1){var d=L.charCodeAt(f);A.push(d&255)}return A}},t.stringToBytes=t.stringToBytesFuncs.default,t.createStringToBytes=function(L,A){var f=(function(){for(var l=C(L),b=function(){var _=l.read();if(_==-1)throw"eof";return _},a=0,o={};;){var v=l.read();if(v==-1)break;var h=b(),w=b(),S=b(),N=String.fromCharCode(v<<8|h),E=w<<8|S;o[N]=E,a+=1}if(a!=A)throw a+" != "+A;return o})(),d=63;return function(l){for(var b=[],a=0;a<l.length;a+=1){var o=l.charCodeAt(a);if(o<128)b.push(o);else{var v=f[l.charAt(a)];typeof v=="number"?(v&255)==v?b.push(v):(b.push(v>>>8),b.push(v&255)):b.push(d)}}return b}};var e={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},r={L:1,M:0,Q:3,H:2},n={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},i=(function(){var L=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],A=1335,f=7973,d=21522,l={},b=function(a){for(var o=0;a!=0;)o+=1,a>>>=1;return o};return l.getBCHTypeInfo=function(a){for(var o=a<<10;b(o)-b(A)>=0;)o^=A<<b(o)-b(A);return(a<<10|o)^d},l.getBCHTypeNumber=function(a){for(var o=a<<12;b(o)-b(f)>=0;)o^=f<<b(o)-b(f);return a<<12|o},l.getPatternPosition=function(a){return L[a-1]},l.getMaskFunction=function(a){switch(a){case n.PATTERN000:return function(o,v){return(o+v)%2==0};case n.PATTERN001:return function(o,v){return o%2==0};case n.PATTERN010:return function(o,v){return v%3==0};case n.PATTERN011:return function(o,v){return(o+v)%3==0};case n.PATTERN100:return function(o,v){return(Math.floor(o/2)+Math.floor(v/3))%2==0};case n.PATTERN101:return function(o,v){return o*v%2+o*v%3==0};case n.PATTERN110:return function(o,v){return(o*v%2+o*v%3)%2==0};case n.PATTERN111:return function(o,v){return(o*v%3+(o+v)%2)%2==0};default:throw"bad maskPattern:"+a}},l.getErrorCorrectPolynomial=function(a){for(var o=u([1],0),v=0;v<a;v+=1)o=o.multiply(u([1,s.gexp(v)],0));return o},l.getLengthInBits=function(a,o){if(1<=o&&o<10)switch(a){case e.MODE_NUMBER:return 10;case e.MODE_ALPHA_NUM:return 9;case e.MODE_8BIT_BYTE:return 8;case e.MODE_KANJI:return 8;default:throw"mode:"+a}else if(o<27)switch(a){case e.MODE_NUMBER:return 12;case e.MODE_ALPHA_NUM:return 11;case e.MODE_8BIT_BYTE:return 16;case e.MODE_KANJI:return 10;default:throw"mode:"+a}else if(o<41)switch(a){case e.MODE_NUMBER:return 14;case e.MODE_ALPHA_NUM:return 13;case e.MODE_8BIT_BYTE:return 16;case e.MODE_KANJI:return 12;default:throw"mode:"+a}else throw"type:"+o},l.getLostPoint=function(a){for(var o=a.getModuleCount(),v=0,h=0;h<o;h+=1)for(var w=0;w<o;w+=1){for(var S=0,N=a.isDark(h,w),E=-1;E<=1;E+=1)if(!(h+E<0||o<=h+E))for(var _=-1;_<=1;_+=1)w+_<0||o<=w+_||E==0&&_==0||N==a.isDark(h+E,w+_)&&(S+=1);S>5&&(v+=3+S-5)}for(var h=0;h<o-1;h+=1)for(var w=0;w<o-1;w+=1){var H=0;a.isDark(h,w)&&(H+=1),a.isDark(h+1,w)&&(H+=1),a.isDark(h,w+1)&&(H+=1),a.isDark(h+1,w+1)&&(H+=1),(H==0||H==4)&&(v+=3)}for(var h=0;h<o;h+=1)for(var w=0;w<o-6;w+=1)a.isDark(h,w)&&!a.isDark(h,w+1)&&a.isDark(h,w+2)&&a.isDark(h,w+3)&&a.isDark(h,w+4)&&!a.isDark(h,w+5)&&a.isDark(h,w+6)&&(v+=40);for(var w=0;w<o;w+=1)for(var h=0;h<o-6;h+=1)a.isDark(h,w)&&!a.isDark(h+1,w)&&a.isDark(h+2,w)&&a.isDark(h+3,w)&&a.isDark(h+4,w)&&!a.isDark(h+5,w)&&a.isDark(h+6,w)&&(v+=40);for(var P=0,w=0;w<o;w+=1)for(var h=0;h<o;h+=1)a.isDark(h,w)&&(P+=1);var R=Math.abs(100*P/o/o-50)/5;return v+=R*10,v},l})(),s=(function(){for(var L=new Array(256),A=new Array(256),f=0;f<8;f+=1)L[f]=1<<f;for(var f=8;f<256;f+=1)L[f]=L[f-4]^L[f-5]^L[f-6]^L[f-8];for(var f=0;f<255;f+=1)A[L[f]]=f;var d={};return d.glog=function(l){if(l<1)throw"glog("+l+")";return A[l]},d.gexp=function(l){for(;l<0;)l+=255;for(;l>=256;)l-=255;return L[l]},d})();function u(L,A){if(typeof L.length>"u")throw L.length+"/"+A;var f=(function(){for(var l=0;l<L.length&&L[l]==0;)l+=1;for(var b=new Array(L.length-l+A),a=0;a<L.length-l;a+=1)b[a]=L[a+l];return b})(),d={};return d.getAt=function(l){return f[l]},d.getLength=function(){return f.length},d.multiply=function(l){for(var b=new Array(d.getLength()+l.getLength()-1),a=0;a<d.getLength();a+=1)for(var o=0;o<l.getLength();o+=1)b[a+o]^=s.gexp(s.glog(d.getAt(a))+s.glog(l.getAt(o)));return u(b,0)},d.mod=function(l){if(d.getLength()-l.getLength()<0)return d;for(var b=s.glog(d.getAt(0))-s.glog(l.getAt(0)),a=new Array(d.getLength()),o=0;o<d.getLength();o+=1)a[o]=d.getAt(o);for(var o=0;o<l.getLength();o+=1)a[o]^=s.gexp(s.glog(l.getAt(o))+b);return u(a,0).mod(l)},d}var g=(function(){var L=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],A=function(l,b){var a={};return a.totalCount=l,a.dataCount=b,a},f={},d=function(l,b){switch(b){case r.L:return L[(l-1)*4+0];case r.M:return L[(l-1)*4+1];case r.Q:return L[(l-1)*4+2];case r.H:return L[(l-1)*4+3];default:return}};return f.getRSBlocks=function(l,b){var a=d(l,b);if(typeof a>"u")throw"bad rs block @ typeNumber:"+l+"/errorCorrectionLevel:"+b;for(var o=a.length/3,v=[],h=0;h<o;h+=1)for(var w=a[h*3+0],S=a[h*3+1],N=a[h*3+2],E=0;E<w;E+=1)v.push(A(S,N));return v},f})(),c=function(){var L=[],A=0,f={};return f.getBuffer=function(){return L},f.getAt=function(d){var l=Math.floor(d/8);return(L[l]>>>7-d%8&1)==1},f.put=function(d,l){for(var b=0;b<l;b+=1)f.putBit((d>>>l-b-1&1)==1)},f.getLengthInBits=function(){return A},f.putBit=function(d){var l=Math.floor(A/8);L.length<=l&&L.push(0),d&&(L[l]|=128>>>A%8),A+=1},f},I=function(L){var A=e.MODE_NUMBER,f=L,d={};d.getMode=function(){return A},d.getLength=function(a){return f.length},d.write=function(a){for(var o=f,v=0;v+2<o.length;)a.put(l(o.substring(v,v+3)),10),v+=3;v<o.length&&(o.length-v==1?a.put(l(o.substring(v,v+1)),4):o.length-v==2&&a.put(l(o.substring(v,v+2)),7))};var l=function(a){for(var o=0,v=0;v<a.length;v+=1)o=o*10+b(a.charAt(v));return o},b=function(a){if("0"<=a&&a<="9")return a.charCodeAt(0)-48;throw"illegal char :"+a};return d},O=function(L){var A=e.MODE_ALPHA_NUM,f=L,d={};d.getMode=function(){return A},d.getLength=function(b){return f.length},d.write=function(b){for(var a=f,o=0;o+1<a.length;)b.put(l(a.charAt(o))*45+l(a.charAt(o+1)),11),o+=2;o<a.length&&b.put(l(a.charAt(o)),6)};var l=function(b){if("0"<=b&&b<="9")return b.charCodeAt(0)-48;if("A"<=b&&b<="Z")return b.charCodeAt(0)-65+10;switch(b){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+b}};return d},k=function(L){var A=e.MODE_8BIT_BYTE,f=L,d=t.stringToBytes(L),l={};return l.getMode=function(){return A},l.getLength=function(b){return d.length},l.write=function(b){for(var a=0;a<d.length;a+=1)b.put(d[a],8)},l},V=function(L){var A=e.MODE_KANJI,f=L,d=t.stringToBytesFuncs.SJIS;if(!d)throw"sjis not supported.";(function(a,o){var v=d(a);if(v.length!=2||(v[0]<<8|v[1])!=o)throw"sjis not supported."})("\u53CB",38726);var l=d(L),b={};return b.getMode=function(){return A},b.getLength=function(a){return~~(l.length/2)},b.write=function(a){for(var o=l,v=0;v+1<o.length;){var h=(255&o[v])<<8|255&o[v+1];if(33088<=h&&h<=40956)h-=33088;else if(57408<=h&&h<=60351)h-=49472;else throw"illegal char at "+(v+1)+"/"+h;h=(h>>>8&255)*192+(h&255),a.put(h,13),v+=2}if(v<o.length)throw"illegal char at "+(v+1)},b},Z=function(){var L=[],A={};return A.writeByte=function(f){L.push(f&255)},A.writeShort=function(f){A.writeByte(f),A.writeByte(f>>>8)},A.writeBytes=function(f,d,l){d=d||0,l=l||f.length;for(var b=0;b<l;b+=1)A.writeByte(f[b+d])},A.writeString=function(f){for(var d=0;d<f.length;d+=1)A.writeByte(f.charCodeAt(d))},A.toByteArray=function(){return L},A.toString=function(){var f="";f+="[";for(var d=0;d<L.length;d+=1)d>0&&(f+=","),f+=L[d];return f+="]",f},A},K=function(){var L=0,A=0,f=0,d="",l={},b=function(o){d+=String.fromCharCode(a(o&63))},a=function(o){if(!(o<0)){if(o<26)return 65+o;if(o<52)return 97+(o-26);if(o<62)return 48+(o-52);if(o==62)return 43;if(o==63)return 47}throw"n:"+o};return l.writeByte=function(o){for(L=L<<8|o&255,A+=8,f+=1;A>=6;)b(L>>>A-6),A-=6},l.flush=function(){if(A>0&&(b(L<<6-A),L=0,A=0),f%3!=0)for(var o=3-f%3,v=0;v<o;v+=1)d+="="},l.toString=function(){return d},l},C=function(L){var A=L,f=0,d=0,l=0,b={};b.read=function(){for(;l<8;){if(f>=A.length){if(l==0)return-1;throw"unexpected end of file./"+l}var o=A.charAt(f);if(f+=1,o=="=")return l=0,-1;if(o.match(/^\s$/))continue;d=d<<6|a(o.charCodeAt(0)),l+=6}var v=d>>>l-8&255;return l-=8,v};var a=function(o){if(65<=o&&o<=90)return o-65;if(97<=o&&o<=122)return o-97+26;if(48<=o&&o<=57)return o-48+52;if(o==43)return 62;if(o==47)return 63;throw"c:"+o};return b},Q=function(L,A){var f=L,d=A,l=new Array(L*A),b={};b.setPixel=function(h,w,S){l[w*f+h]=S},b.write=function(h){h.writeString("GIF87a"),h.writeShort(f),h.writeShort(d),h.writeByte(128),h.writeByte(0),h.writeByte(0),h.writeByte(0),h.writeByte(0),h.writeByte(0),h.writeByte(255),h.writeByte(255),h.writeByte(255),h.writeString(","),h.writeShort(0),h.writeShort(0),h.writeShort(f),h.writeShort(d),h.writeByte(0);var w=2,S=o(w);h.writeByte(w);for(var N=0;S.length-N>255;)h.writeByte(255),h.writeBytes(S,N,255),N+=255;h.writeByte(S.length-N),h.writeBytes(S,N,S.length-N),h.writeByte(0),h.writeString(";")};var a=function(h){var w=h,S=0,N=0,E={};return E.write=function(_,H){if(_>>>H)throw"length over";for(;S+H>=8;)w.writeByte(255&(_<<S|N)),H-=8-S,_>>>=8-S,N=0,S=0;N=_<<S|N,S=S+H},E.flush=function(){S>0&&w.writeByte(N)},E},o=function(h){for(var w=1<<h,S=(1<<h)+1,N=h+1,E=v(),_=0;_<w;_+=1)E.add(String.fromCharCode(_));E.add(String.fromCharCode(w)),E.add(String.fromCharCode(S));var H=Z(),P=a(H);P.write(w,N);var R=0,q=String.fromCharCode(l[R]);for(R+=1;R<l.length;){var j=String.fromCharCode(l[R]);R+=1,E.contains(q+j)?q=q+j:(P.write(E.indexOf(q),N),E.size()<4095&&(E.size()==1<<N&&(N+=1),E.add(q+j)),q=j)}return P.write(E.indexOf(q),N),P.write(S,N),P.flush(),H.toByteArray()},v=function(){var h={},w=0,S={};return S.add=function(N){if(S.contains(N))throw"dup key:"+N;h[N]=w,w+=1},S.size=function(){return w},S.indexOf=function(N){return h[N]},S.contains=function(N){return typeof h[N]<"u"},S};return b},W=function(L,A,f){for(var d=Q(L,A),l=0;l<A;l+=1)for(var b=0;b<L;b+=1)d.setPixel(b,l,f(b,l));var a=Z();d.write(a);for(var o=K(),v=a.toByteArray(),h=0;h<v.length;h+=1)o.writeByte(v[h]);return o.flush(),"data:image/gif;base64,"+o};return t})();(function(){hr.stringToBytesFuncs["UTF-8"]=function(t){function e(r){for(var n=[],i=0;i<r.length;i++){var s=r.charCodeAt(i);s<128?n.push(s):s<2048?n.push(192|s>>6,128|s&63):s<55296||s>=57344?n.push(224|s>>12,128|s>>6&63,128|s&63):(i++,s=65536+((s&1023)<<10|r.charCodeAt(i)&1023),n.push(240|s>>18,128|s>>12&63,128|s>>6&63,128|s&63))}return n}return e(t)}})();(function(t){typeof define=="function"&&define.amd?define([],t):typeof dr=="object"&&(xr.exports=t())})(function(){return hr})});var bt=typeof globalThis=="object"&&"crypto"in globalThis?globalThis.crypto:void 0;function _r(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"}function wt(t){if(!Number.isSafeInteger(t)||t<0)throw new Error("positive integer expected, got "+t)}function at(t,...e){if(!_r(t))throw new Error("Uint8Array expected");if(e.length>0&&!e.includes(t.length))throw new Error("Uint8Array expected of length "+e+", got length="+t.length)}function ye(t){if(typeof t!="function"||typeof t.create!="function")throw new Error("Hash should be wrapped by utils.createHasher");wt(t.outputLen),wt(t.blockLen)}function ct(t,e=!0){if(t.destroyed)throw new Error("Hash instance has been destroyed");if(e&&t.finished)throw new Error("Hash#digest() has already been called")}function Mt(t,e){at(t);let r=e.outputLen;if(t.length<r)throw new Error("digestInto() expects output buffer of length at least "+r)}function me(t){return new Uint32Array(t.buffer,t.byteOffset,Math.floor(t.byteLength/4))}function ft(...t){for(let e=0;e<t.length;e++)t[e].fill(0)}function Nt(t){return new DataView(t.buffer,t.byteOffset,t.byteLength)}function st(t,e){return t<<32-e|t>>>e}var Ir=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function Sr(t){return t<<24&4278190080|t<<8&16711680|t>>>8&65280|t>>>24&255}function Lr(t){for(let e=0;e<t.length;e++)t[e]=Sr(t[e]);return t}var Gt=Ir?t=>t:Lr;function Tr(t){if(typeof t!="string")throw new Error("string expected");return new Uint8Array(new TextEncoder().encode(t))}function vt(t){return typeof t=="string"&&(t=Tr(t)),at(t),t}function Be(...t){let e=0;for(let n=0;n<t.length;n++){let i=t[n];at(i),e+=i.length}let r=new Uint8Array(e);for(let n=0,i=0;n<t.length;n++){let s=t[n];r.set(s,i),i+=s.length}return r}var gt=class{};function Ut(t){let e=n=>t().update(vt(n)).digest(),r=t();return e.outputLen=r.outputLen,e.blockLen=r.blockLen,e.create=()=>t(),e}function Ee(t=32){if(bt&&typeof bt.getRandomValues=="function")return bt.getRandomValues(new Uint8Array(t));if(bt&&typeof bt.randomBytes=="function")return Uint8Array.from(bt.randomBytes(t));throw new Error("crypto.getRandomValues must be defined")}function Or(t,e,r,n){if(typeof t.setBigUint64=="function")return t.setBigUint64(e,r,n);let i=BigInt(32),s=BigInt(4294967295),u=Number(r>>i&s),g=Number(r&s),c=n?4:0,I=n?0:4;t.setUint32(e+c,u,n),t.setUint32(e+I,g,n)}function Ae(t,e,r){return t&e^~t&r}function _e(t,e,r){return t&e^t&r^e&r}var Rt=class extends gt{constructor(e,r,n,i){super(),this.finished=!1,this.length=0,this.pos=0,this.destroyed=!1,this.blockLen=e,this.outputLen=r,this.padOffset=n,this.isLE=i,this.buffer=new Uint8Array(e),this.view=Nt(this.buffer)}update(e){ct(this),e=vt(e),at(e);let{view:r,buffer:n,blockLen:i}=this,s=e.length;for(let u=0;u<s;){let g=Math.min(i-this.pos,s-u);if(g===i){let c=Nt(e);for(;i<=s-u;u+=i)this.process(c,u);continue}n.set(e.subarray(u,u+g),this.pos),this.pos+=g,u+=g,this.pos===i&&(this.process(r,0),this.pos=0)}return this.length+=e.length,this.roundClean(),this}digestInto(e){ct(this),Mt(e,this),this.finished=!0;let{buffer:r,view:n,blockLen:i,isLE:s}=this,{pos:u}=this;r[u++]=128,ft(this.buffer.subarray(u)),this.padOffset>i-u&&(this.process(n,0),u=0);for(let k=u;k<i;k++)r[k]=0;Or(n,i-8,BigInt(this.length*8),s),this.process(n,0);let g=Nt(e),c=this.outputLen;if(c%4)throw new Error("_sha2: outputLen should be aligned to 32bit");let I=c/4,O=this.get();if(I>O.length)throw new Error("_sha2: outputLen bigger than state");for(let k=0;k<I;k++)g.setUint32(4*k,O[k],s)}digest(){let{buffer:e,outputLen:r}=this;this.digestInto(e);let n=e.slice(0,r);return this.destroy(),n}_cloneInto(e){e||(e=new this.constructor),e.set(...this.get());let{blockLen:r,buffer:n,length:i,finished:s,destroyed:u,pos:g}=this;return e.destroyed=u,e.finished=s,e.length=i,e.pos=g,i%r&&e.buffer.set(n),e}clone(){return this._cloneInto()}},ut=Uint32Array.from([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]);var Dt=BigInt(4294967295),Ie=BigInt(32);function Hr(t,e=!1){return e?{h:Number(t&Dt),l:Number(t>>Ie&Dt)}:{h:Number(t>>Ie&Dt)|0,l:Number(t&Dt)|0}}function Se(t,e=!1){let r=t.length,n=new Uint32Array(r),i=new Uint32Array(r);for(let s=0;s<r;s++){let{h:u,l:g}=Hr(t[s],e);[n[s],i[s]]=[u,g]}return[n,i]}var Le=(t,e,r)=>t<<r|e>>>32-r,Te=(t,e,r)=>e<<r|t>>>32-r,Oe=(t,e,r)=>e<<r-32|t>>>64-r,He=(t,e,r)=>t<<r-32|e>>>64-r;var kr=Uint32Array.from([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),pt=new Uint32Array(64),jt=class extends Rt{constructor(e=32){super(64,e,8,!1),this.A=ut[0]|0,this.B=ut[1]|0,this.C=ut[2]|0,this.D=ut[3]|0,this.E=ut[4]|0,this.F=ut[5]|0,this.G=ut[6]|0,this.H=ut[7]|0}get(){let{A:e,B:r,C:n,D:i,E:s,F:u,G:g,H:c}=this;return[e,r,n,i,s,u,g,c]}set(e,r,n,i,s,u,g,c){this.A=e|0,this.B=r|0,this.C=n|0,this.D=i|0,this.E=s|0,this.F=u|0,this.G=g|0,this.H=c|0}process(e,r){for(let k=0;k<16;k++,r+=4)pt[k]=e.getUint32(r,!1);for(let k=16;k<64;k++){let V=pt[k-15],Z=pt[k-2],K=st(V,7)^st(V,18)^V>>>3,C=st(Z,17)^st(Z,19)^Z>>>10;pt[k]=C+pt[k-7]+K+pt[k-16]|0}let{A:n,B:i,C:s,D:u,E:g,F:c,G:I,H:O}=this;for(let k=0;k<64;k++){let V=st(g,6)^st(g,11)^st(g,25),Z=O+V+Ae(g,c,I)+kr[k]+pt[k]|0,C=(st(n,2)^st(n,13)^st(n,22))+_e(n,i,s)|0;O=I,I=c,c=g,g=u+Z|0,u=s,s=i,i=n,n=Z+C|0}n=n+this.A|0,i=i+this.B|0,s=s+this.C|0,u=u+this.D|0,g=g+this.E|0,c=c+this.F|0,I=I+this.G|0,O=O+this.H|0,this.set(n,i,s,u,g,c,I,O)}roundClean(){ft(pt)}destroy(){this.set(0,0,0,0,0,0,0,0),ft(this.buffer)}};var ke=Ut(()=>new jt);var Pt=class extends gt{constructor(e,r){super(),this.finished=!1,this.destroyed=!1,ye(e);let n=vt(r);if(this.iHash=e.create(),typeof this.iHash.update!="function")throw new Error("Expected instance of class which extends utils.Hash");this.blockLen=this.iHash.blockLen,this.outputLen=this.iHash.outputLen;let i=this.blockLen,s=new Uint8Array(i);s.set(n.length>i?e.create().update(n).digest():n);for(let u=0;u<s.length;u++)s[u]^=54;this.iHash.update(s),this.oHash=e.create();for(let u=0;u<s.length;u++)s[u]^=106;this.oHash.update(s),ft(s)}update(e){return ct(this),this.iHash.update(e),this}digestInto(e){ct(this),at(e,this.outputLen),this.finished=!0,this.iHash.digestInto(e),this.oHash.update(e),this.oHash.digestInto(e),this.destroy()}digest(){let e=new Uint8Array(this.oHash.outputLen);return this.digestInto(e),e}_cloneInto(e){e||(e=Object.create(Object.getPrototypeOf(this),{}));let{oHash:r,iHash:n,finished:i,destroyed:s,blockLen:u,outputLen:g}=this;return e=e,e.finished=i,e.destroyed=s,e.blockLen=u,e.outputLen=g,e.oHash=r._cloneInto(e.oHash),e.iHash=n._cloneInto(e.iHash),e}clone(){return this._cloneInto()}destroy(){this.destroyed=!0,this.oHash.destroy(),this.iHash.destroy()}},Kt=(t,e,r)=>new Pt(t,e).update(r).digest();Kt.create=(t,e)=>new Pt(t,e);var Qt=BigInt(0),Xt=BigInt(1);function _t(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"}function zt(t){if(!_t(t))throw new Error("Uint8Array expected")}function It(t,e){if(typeof e!="boolean")throw new Error(t+" boolean expected, got "+e)}function Lt(t){let e=t.toString(16);return e.length&1?"0"+e:e}function Ne(t){if(typeof t!="string")throw new Error("hex string expected, got "+typeof t);return t===""?Qt:BigInt("0x"+t)}var Ue=typeof Uint8Array.from([]).toHex=="function"&&typeof Uint8Array.fromHex=="function",Cr=Array.from({length:256},(t,e)=>e.toString(16).padStart(2,"0"));function St(t){if(zt(t),Ue)return t.toHex();let e="";for(let r=0;r<t.length;r++)e+=Cr[t[r]];return e}var lt={_0:48,_9:57,A:65,F:70,a:97,f:102};function Ce(t){if(t>=lt._0&&t<=lt._9)return t-lt._0;if(t>=lt.A&&t<=lt.F)return t-(lt.A-10);if(t>=lt.a&&t<=lt.f)return t-(lt.a-10)}function Tt(t){if(typeof t!="string")throw new Error("hex string expected, got "+typeof t);if(Ue)return Uint8Array.fromHex(t);let e=t.length,r=e/2;if(e%2)throw new Error("hex string expected, got unpadded hex of length "+e);let n=new Uint8Array(r);for(let i=0,s=0;i<r;i++,s+=2){let u=Ce(t.charCodeAt(s)),g=Ce(t.charCodeAt(s+1));if(u===void 0||g===void 0){let c=t[s]+t[s+1];throw new Error('hex string expected, got non-hex character "'+c+'" at index '+s)}n[i]=u*16+g}return n}function ht(t){return Ne(St(t))}function Jt(t){return zt(t),Ne(St(Uint8Array.from(t).reverse()))}function yt(t,e){return Tt(t.toString(16).padStart(e*2,"0"))}function $t(t,e){return yt(t,e).reverse()}function rt(t,e,r){let n;if(typeof e=="string")try{n=Tt(e)}catch(s){throw new Error(t+" must be hex string or Uint8Array, cause: "+s)}else if(_t(e))n=Uint8Array.from(e);else throw new Error(t+" must be hex string or Uint8Array");let i=n.length;if(typeof r=="number"&&i!==r)throw new Error(t+" of length "+r+" expected, got "+i);return n}function Ot(...t){let e=0;for(let n=0;n<t.length;n++){let i=t[n];zt(i),e+=i.length}let r=new Uint8Array(e);for(let n=0,i=0;n<t.length;n++){let s=t[n];r.set(s,i),i+=s.length}return r}var Yt=t=>typeof t=="bigint"&&Qt<=t;function qt(t,e,r){return Yt(t)&&Yt(e)&&Yt(r)&&e<=t&&t<r}function mt(t,e,r,n){if(!qt(e,r,n))throw new Error("expected valid "+t+": "+r+" <= n < "+n+", got "+e)}function Re(t){let e;for(e=0;t>Qt;t>>=Xt,e+=1);return e}var Bt=t=>(Xt<<BigInt(t))-Xt,Wt=t=>new Uint8Array(t),Me=t=>Uint8Array.from(t);function De(t,e,r){if(typeof t!="number"||t<2)throw new Error("hashLen must be a number");if(typeof e!="number"||e<2)throw new Error("qByteLen must be a number");if(typeof r!="function")throw new Error("hmacFn must be a function");let n=Wt(t),i=Wt(t),s=0,u=()=>{n.fill(1),i.fill(0),s=0},g=(...k)=>r(i,n,...k),c=(k=Wt(0))=>{i=g(Me([0]),k),n=g(),k.length!==0&&(i=g(Me([1]),k),n=g())},I=()=>{if(s++>=1e3)throw new Error("drbg: tried 1000 values");let k=0,V=[];for(;k<e;){n=g();let Z=n.slice();V.push(Z),k+=n.length}return Ot(...V)};return(k,V)=>{u(),c(k);let Z;for(;!(Z=V(I()));)c();return u(),Z}}var Mr={bigint:t=>typeof t=="bigint",function:t=>typeof t=="function",boolean:t=>typeof t=="boolean",string:t=>typeof t=="string",stringOrUint8Array:t=>typeof t=="string"||_t(t),isSafeInteger:t=>Number.isSafeInteger(t),array:t=>Array.isArray(t),field:(t,e)=>e.Fp.isValid(t),hash:t=>typeof t=="function"&&Number.isSafeInteger(t.outputLen)};function Et(t,e,r={}){let n=(i,s,u)=>{let g=Mr[s];if(typeof g!="function")throw new Error("invalid validator function");let c=t[i];if(!(u&&c===void 0)&&!g(c,t))throw new Error("param "+String(i)+" is invalid. Expected "+s+", got "+c)};for(let[i,s]of Object.entries(e))n(i,s,!1);for(let[i,s]of Object.entries(r))n(i,s,!0);return t}function Ft(t){let e=new WeakMap;return(r,...n)=>{let i=e.get(r);if(i!==void 0)return i;let s=t(r,...n);return e.set(r,s),s}}var et=BigInt(0),F=BigInt(1),At=BigInt(2),Nr=BigInt(3),qe=BigInt(4),Ve=BigInt(5),Ze=BigInt(8);function $(t,e){let r=t%e;return r>=et?r:e+r}function ot(t,e,r){let n=t;for(;e-- >et;)n*=n,n%=r;return n}function Vt(t,e){if(t===et)throw new Error("invert: expected non-zero number");if(e<=et)throw new Error("invert: expected positive modulus, got "+e);let r=$(t,e),n=e,i=et,s=F,u=F,g=et;for(;r!==et;){let I=n/r,O=n%r,k=i-u*I,V=s-g*I;n=r,r=O,i=u,s=g,u=k,g=V}if(n!==F)throw new Error("invert: does not exist");return $(i,e)}function Ge(t,e){let r=(t.ORDER+F)/qe,n=t.pow(e,r);if(!t.eql(t.sqr(n),e))throw new Error("Cannot find square root");return n}function Ur(t,e){let r=(t.ORDER-Ve)/Ze,n=t.mul(e,At),i=t.pow(n,r),s=t.mul(e,i),u=t.mul(t.mul(s,At),i),g=t.mul(s,t.sub(u,t.ONE));if(!t.eql(t.sqr(g),e))throw new Error("Cannot find square root");return g}function Rr(t){if(t<BigInt(3))throw new Error("sqrt is not defined for small field");let e=t-F,r=0;for(;e%At===et;)e/=At,r++;let n=At,i=Ht(t);for(;Pe(i,n)===1;)if(n++>1e3)throw new Error("Cannot find square root: probably non-prime P");if(r===1)return Ge;let s=i.pow(n,e),u=(e+F)/At;return function(c,I){if(c.is0(I))return I;if(Pe(c,I)!==1)throw new Error("Cannot find square root");let O=r,k=c.mul(c.ONE,s),V=c.pow(I,e),Z=c.pow(I,u);for(;!c.eql(V,c.ONE);){if(c.is0(V))return c.ZERO;let K=1,C=c.sqr(V);for(;!c.eql(C,c.ONE);)if(K++,C=c.sqr(C),K===O)throw new Error("Cannot find square root");let Q=F<<BigInt(O-K-1),W=c.pow(k,Q);O=K,k=c.sqr(W),V=c.mul(V,k),Z=c.mul(Z,W)}return Z}}function Dr(t){return t%qe===Nr?Ge:t%Ze===Ve?Ur:Rr(t)}var Pr=["create","isValid","is0","neg","inv","sqrt","sqr","eql","add","sub","mul","pow","div","addN","subN","mulN","sqrN"];function te(t){let e={ORDER:"bigint",MASK:"bigint",BYTES:"isSafeInteger",BITS:"isSafeInteger"},r=Pr.reduce((n,i)=>(n[i]="function",n),e);return Et(t,r)}function qr(t,e,r){if(r<et)throw new Error("invalid exponent, negatives unsupported");if(r===et)return t.ONE;if(r===F)return e;let n=t.ONE,i=e;for(;r>et;)r&F&&(n=t.mul(n,i)),i=t.sqr(i),r>>=F;return n}function ee(t,e,r=!1){let n=new Array(e.length).fill(r?t.ZERO:void 0),i=e.reduce((u,g,c)=>t.is0(g)?u:(n[c]=u,t.mul(u,g)),t.ONE),s=t.inv(i);return e.reduceRight((u,g,c)=>t.is0(g)?u:(n[c]=t.mul(u,n[c]),t.mul(u,g)),s),n}function Pe(t,e){let r=(t.ORDER-F)/At,n=t.pow(e,r),i=t.eql(n,t.ONE),s=t.eql(n,t.ZERO),u=t.eql(n,t.neg(t.ONE));if(!i&&!s&&!u)throw new Error("invalid Legendre symbol result");return i?1:s?0:-1}function re(t,e){e!==void 0&&wt(e);let r=e!==void 0?e:t.toString(2).length,n=Math.ceil(r/8);return{nBitLength:r,nByteLength:n}}function Ht(t,e,r=!1,n={}){if(t<=et)throw new Error("invalid field: expected ORDER > 0, got "+t);let{nBitLength:i,nByteLength:s}=re(t,e);if(s>2048)throw new Error("invalid field: expected ORDER of <= 2048 bytes");let u,g=Object.freeze({ORDER:t,isLE:r,BITS:i,BYTES:s,MASK:Bt(i),ZERO:et,ONE:F,create:c=>$(c,t),isValid:c=>{if(typeof c!="bigint")throw new Error("invalid field element: expected bigint, got "+typeof c);return et<=c&&c<t},is0:c=>c===et,isOdd:c=>(c&F)===F,neg:c=>$(-c,t),eql:(c,I)=>c===I,sqr:c=>$(c*c,t),add:(c,I)=>$(c+I,t),sub:(c,I)=>$(c-I,t),mul:(c,I)=>$(c*I,t),pow:(c,I)=>qr(g,c,I),div:(c,I)=>$(c*Vt(I,t),t),sqrN:c=>c*c,addN:(c,I)=>c+I,subN:(c,I)=>c-I,mulN:(c,I)=>c*I,inv:c=>Vt(c,t),sqrt:n.sqrt||(c=>(u||(u=Dr(t)),u(g,c))),toBytes:c=>r?$t(c,s):yt(c,s),fromBytes:c=>{if(c.length!==s)throw new Error("Field.fromBytes: expected "+s+" bytes, got "+c.length);return r?Jt(c):ht(c)},invertBatch:c=>ee(g,c),cmov:(c,I,O)=>O?I:c});return Object.freeze(g)}function je(t){if(typeof t!="bigint")throw new Error("field order must be bigint");let e=t.toString(2).length;return Math.ceil(e/8)}function ne(t){let e=je(t);return e+Math.ceil(e/2)}function Ke(t,e,r=!1){let n=t.length,i=je(e),s=ne(e);if(n<16||n<s||n>1024)throw new Error("expected "+s+"-1024 bytes of input, got "+n);let u=r?Jt(t):ht(t),g=$(u,e-F)+F;return r?$t(g,i):yt(g,i)}var Ye=BigInt(0),fe=BigInt(1);function oe(t,e){let r=e.negate();return t?r:e}function Xe(t,e){if(!Number.isSafeInteger(t)||t<=0||t>e)throw new Error("invalid window size, expected [1.."+e+"], got W="+t)}function ie(t,e){Xe(t,e);let r=Math.ceil(e/t)+1,n=2**(t-1),i=2**t,s=Bt(t),u=BigInt(t);return{windows:r,windowSize:n,mask:s,maxNumber:i,shiftBy:u}}function We(t,e,r){let{windowSize:n,mask:i,maxNumber:s,shiftBy:u}=r,g=Number(t&i),c=t>>u;g>n&&(g-=s,c+=fe);let I=e*n,O=I+Math.abs(g)-1,k=g===0,V=g<0,Z=e%2!==0;return{nextN:c,offset:O,isZero:k,isNeg:V,isNegF:Z,offsetF:I}}function Vr(t,e){if(!Array.isArray(t))throw new Error("array expected");t.forEach((r,n)=>{if(!(r instanceof e))throw new Error("invalid point at index "+n)})}function Zr(t,e){if(!Array.isArray(t))throw new Error("array of scalars expected");t.forEach((r,n)=>{if(!e.isValid(r))throw new Error("invalid scalar at index "+n)})}var se=new WeakMap,Qe=new WeakMap;function ae(t){return Qe.get(t)||1}function ze(t,e){return{constTimeNegate:oe,hasPrecomputes(r){return ae(r)!==1},unsafeLadder(r,n,i=t.ZERO){let s=r;for(;n>Ye;)n&fe&&(i=i.add(s)),s=s.double(),n>>=fe;return i},precomputeWindow(r,n){let{windows:i,windowSize:s}=ie(n,e),u=[],g=r,c=g;for(let I=0;I<i;I++){c=g,u.push(c);for(let O=1;O<s;O++)c=c.add(g),u.push(c);g=c.double()}return u},wNAF(r,n,i){let s=t.ZERO,u=t.BASE,g=ie(r,e);for(let c=0;c<g.windows;c++){let{nextN:I,offset:O,isZero:k,isNeg:V,isNegF:Z,offsetF:K}=We(i,c,g);i=I,k?u=u.add(oe(Z,n[K])):s=s.add(oe(V,n[O]))}return{p:s,f:u}},wNAFUnsafe(r,n,i,s=t.ZERO){let u=ie(r,e);for(let g=0;g<u.windows&&i!==Ye;g++){let{nextN:c,offset:I,isZero:O,isNeg:k}=We(i,g,u);if(i=c,!O){let V=n[I];s=s.add(k?V.negate():V)}}return s},getPrecomputes(r,n,i){let s=se.get(n);return s||(s=this.precomputeWindow(n,r),r!==1&&se.set(n,i(s))),s},wNAFCached(r,n,i){let s=ae(r);return this.wNAF(s,this.getPrecomputes(s,r,i),n)},wNAFCachedUnsafe(r,n,i,s){let u=ae(r);return u===1?this.unsafeLadder(r,n,s):this.wNAFUnsafe(u,this.getPrecomputes(u,r,i),n,s)},setWindowSize(r,n){Xe(n,e),Qe.set(r,n),se.delete(r)}}}function Je(t,e,r,n){Vr(r,t),Zr(n,e);let i=r.length,s=n.length;if(i!==s)throw new Error("arrays of points and scalars must have equal length");let u=t.ZERO,g=Re(BigInt(i)),c=1;g>12?c=g-3:g>4?c=g-2:g>0&&(c=2);let I=Bt(c),O=new Array(Number(I)+1).fill(u),k=Math.floor((e.BITS-1)/c)*c,V=u;for(let Z=k;Z>=0;Z-=c){O.fill(u);for(let C=0;C<s;C++){let Q=n[C],W=Number(Q>>BigInt(Z)&I);O[W]=O[W].add(r[C])}let K=u;for(let C=O.length-1,Q=u;C>0;C--)Q=Q.add(O[C]),K=K.add(Q);if(V=V.add(K),Z!==0)for(let C=0;C<c;C++)V=V.double()}return V}function ce(t){return te(t.Fp),Et(t,{n:"bigint",h:"bigint",Gx:"field",Gy:"field"},{nBitLength:"isSafeInteger",nByteLength:"isSafeInteger"}),Object.freeze({...re(t.n,t.nBitLength),...t,p:t.Fp.ORDER})}function $e(t){t.lowS!==void 0&&It("lowS",t.lowS),t.prehash!==void 0&&It("prehash",t.prehash)}function Gr(t){let e=ce(t);Et(e,{a:"field",b:"field"},{allowInfinityPoint:"boolean",allowedPrivateKeyLengths:"array",clearCofactor:"function",fromBytes:"function",isTorsionFree:"function",toBytes:"function",wrapPrivateKey:"boolean"});let{endo:r,Fp:n,a:i}=e;if(r){if(!n.eql(i,n.ZERO))throw new Error("invalid endo: CURVE.a must be 0");if(typeof r!="object"||typeof r.beta!="bigint"||typeof r.splitScalar!="function")throw new Error('invalid endo: expected "beta": bigint and "splitScalar": function')}return Object.freeze({...e})}var he=class extends Error{constructor(e=""){super(e)}},dt={Err:he,_tlv:{encode:(t,e)=>{let{Err:r}=dt;if(t<0||t>256)throw new r("tlv.encode: wrong tag");if(e.length&1)throw new r("tlv.encode: unpadded data");let n=e.length/2,i=Lt(n);if(i.length/2&128)throw new r("tlv.encode: long form length too big");let s=n>127?Lt(i.length/2|128):"";return Lt(t)+s+i+e},decode(t,e){let{Err:r}=dt,n=0;if(t<0||t>256)throw new r("tlv.encode: wrong tag");if(e.length<2||e[n++]!==t)throw new r("tlv.decode: wrong tlv");let i=e[n++],s=!!(i&128),u=0;if(!s)u=i;else{let c=i&127;if(!c)throw new r("tlv.decode(long): indefinite length not supported");if(c>4)throw new r("tlv.decode(long): byte length is too big");let I=e.subarray(n,n+c);if(I.length!==c)throw new r("tlv.decode: length bytes not complete");if(I[0]===0)throw new r("tlv.decode(long): zero leftmost byte");for(let O of I)u=u<<8|O;if(n+=c,u<128)throw new r("tlv.decode(long): not minimal encoding")}let g=e.subarray(n,n+u);if(g.length!==u)throw new r("tlv.decode: wrong value length");return{v:g,l:e.subarray(n+u)}}},_int:{encode(t){let{Err:e}=dt;if(t<xt)throw new e("integer: negative integers are not allowed");let r=Lt(t);if(Number.parseInt(r[0],16)&8&&(r="00"+r),r.length&1)throw new e("unexpected DER parsing assertion: unpadded hex");return r},decode(t){let{Err:e}=dt;if(t[0]&128)throw new e("invalid signature integer: negative");if(t[0]===0&&!(t[1]&128))throw new e("invalid signature integer: unnecessary leading zero");return ht(t)}},toSig(t){let{Err:e,_int:r,_tlv:n}=dt,i=rt("signature",t),{v:s,l:u}=n.decode(48,i);if(u.length)throw new e("invalid signature: left bytes after parsing");let{v:g,l:c}=n.decode(2,s),{v:I,l:O}=n.decode(2,c);if(O.length)throw new e("invalid signature: left bytes after parsing");return{r:r.decode(g),s:r.decode(I)}},hexFromSig(t){let{_tlv:e,_int:r}=dt,n=e.encode(2,r.encode(t.r)),i=e.encode(2,r.encode(t.s)),s=n+i;return e.encode(48,s)}};function ue(t,e){return St(yt(t,e))}var xt=BigInt(0),X=BigInt(1),kn=BigInt(2),le=BigInt(3),jr=BigInt(4);function Kr(t){let e=Gr(t),{Fp:r}=e,n=Ht(e.n,e.nBitLength),i=e.toBytes||((A,f,d)=>{let l=f.toAffine();return Ot(Uint8Array.from([4]),r.toBytes(l.x),r.toBytes(l.y))}),s=e.fromBytes||(A=>{let f=A.subarray(1),d=r.fromBytes(f.subarray(0,r.BYTES)),l=r.fromBytes(f.subarray(r.BYTES,2*r.BYTES));return{x:d,y:l}});function u(A){let{a:f,b:d}=e,l=r.sqr(A),b=r.mul(l,A);return r.add(r.add(b,r.mul(A,f)),d)}function g(A,f){let d=r.sqr(f),l=u(A);return r.eql(d,l)}if(!g(e.Gx,e.Gy))throw new Error("bad curve params: generator point");let c=r.mul(r.pow(e.a,le),jr),I=r.mul(r.sqr(e.b),BigInt(27));if(r.is0(r.add(c,I)))throw new Error("bad curve params: a or b");function O(A){return qt(A,X,e.n)}function k(A){let{allowedPrivateKeyLengths:f,nByteLength:d,wrapPrivateKey:l,n:b}=e;if(f&&typeof A!="bigint"){if(_t(A)&&(A=St(A)),typeof A!="string"||!f.includes(A.length))throw new Error("invalid private key");A=A.padStart(d*2,"0")}let a;try{a=typeof A=="bigint"?A:ht(rt("private key",A,d))}catch{throw new Error("invalid private key, expected hex or "+d+" bytes, got "+typeof A)}return l&&(a=$(a,b)),mt("private key",a,X,b),a}function V(A){if(!(A instanceof C))throw new Error("ProjectivePoint expected")}let Z=Ft((A,f)=>{let{px:d,py:l,pz:b}=A;if(r.eql(b,r.ONE))return{x:d,y:l};let a=A.is0();f==null&&(f=a?r.ONE:r.inv(b));let o=r.mul(d,f),v=r.mul(l,f),h=r.mul(b,f);if(a)return{x:r.ZERO,y:r.ZERO};if(!r.eql(h,r.ONE))throw new Error("invZ was invalid");return{x:o,y:v}}),K=Ft(A=>{if(A.is0()){if(e.allowInfinityPoint&&!r.is0(A.py))return;throw new Error("bad point: ZERO")}let{x:f,y:d}=A.toAffine();if(!r.isValid(f)||!r.isValid(d))throw new Error("bad point: x or y not FE");if(!g(f,d))throw new Error("bad point: equation left != right");if(!A.isTorsionFree())throw new Error("bad point: not in prime-order subgroup");return!0});class C{constructor(f,d,l){if(f==null||!r.isValid(f))throw new Error("x required");if(d==null||!r.isValid(d)||r.is0(d))throw new Error("y required");if(l==null||!r.isValid(l))throw new Error("z required");this.px=f,this.py=d,this.pz=l,Object.freeze(this)}static fromAffine(f){let{x:d,y:l}=f||{};if(!f||!r.isValid(d)||!r.isValid(l))throw new Error("invalid affine point");if(f instanceof C)throw new Error("projective point not allowed");let b=a=>r.eql(a,r.ZERO);return b(d)&&b(l)?C.ZERO:new C(d,l,r.ONE)}get x(){return this.toAffine().x}get y(){return this.toAffine().y}static normalizeZ(f){let d=ee(r,f.map(l=>l.pz));return f.map((l,b)=>l.toAffine(d[b])).map(C.fromAffine)}static fromHex(f){let d=C.fromAffine(s(rt("pointHex",f)));return d.assertValidity(),d}static fromPrivateKey(f){return C.BASE.multiply(k(f))}static msm(f,d){return Je(C,n,f,d)}_setWindowSize(f){L.setWindowSize(this,f)}assertValidity(){K(this)}hasEvenY(){let{y:f}=this.toAffine();if(r.isOdd)return!r.isOdd(f);throw new Error("Field doesn't support isOdd")}equals(f){V(f);let{px:d,py:l,pz:b}=this,{px:a,py:o,pz:v}=f,h=r.eql(r.mul(d,v),r.mul(a,b)),w=r.eql(r.mul(l,v),r.mul(o,b));return h&&w}negate(){return new C(this.px,r.neg(this.py),this.pz)}double(){let{a:f,b:d}=e,l=r.mul(d,le),{px:b,py:a,pz:o}=this,v=r.ZERO,h=r.ZERO,w=r.ZERO,S=r.mul(b,b),N=r.mul(a,a),E=r.mul(o,o),_=r.mul(b,a);return _=r.add(_,_),w=r.mul(b,o),w=r.add(w,w),v=r.mul(f,w),h=r.mul(l,E),h=r.add(v,h),v=r.sub(N,h),h=r.add(N,h),h=r.mul(v,h),v=r.mul(_,v),w=r.mul(l,w),E=r.mul(f,E),_=r.sub(S,E),_=r.mul(f,_),_=r.add(_,w),w=r.add(S,S),S=r.add(w,S),S=r.add(S,E),S=r.mul(S,_),h=r.add(h,S),E=r.mul(a,o),E=r.add(E,E),S=r.mul(E,_),v=r.sub(v,S),w=r.mul(E,N),w=r.add(w,w),w=r.add(w,w),new C(v,h,w)}add(f){V(f);let{px:d,py:l,pz:b}=this,{px:a,py:o,pz:v}=f,h=r.ZERO,w=r.ZERO,S=r.ZERO,N=e.a,E=r.mul(e.b,le),_=r.mul(d,a),H=r.mul(l,o),P=r.mul(b,v),R=r.add(d,l),q=r.add(a,o);R=r.mul(R,q),q=r.add(_,H),R=r.sub(R,q),q=r.add(d,b);let j=r.add(a,v);return q=r.mul(q,j),j=r.add(_,P),q=r.sub(q,j),j=r.add(l,b),h=r.add(o,v),j=r.mul(j,h),h=r.add(H,P),j=r.sub(j,h),S=r.mul(N,q),h=r.mul(E,P),S=r.add(h,S),h=r.sub(H,S),S=r.add(H,S),w=r.mul(h,S),H=r.add(_,_),H=r.add(H,_),P=r.mul(N,P),q=r.mul(E,q),H=r.add(H,P),P=r.sub(_,P),P=r.mul(N,P),q=r.add(q,P),_=r.mul(H,q),w=r.add(w,_),_=r.mul(j,q),h=r.mul(R,h),h=r.sub(h,_),_=r.mul(R,H),S=r.mul(j,S),S=r.add(S,_),new C(h,w,S)}subtract(f){return this.add(f.negate())}is0(){return this.equals(C.ZERO)}wNAF(f){return L.wNAFCached(this,f,C.normalizeZ)}multiplyUnsafe(f){let{endo:d,n:l}=e;mt("scalar",f,xt,l);let b=C.ZERO;if(f===xt)return b;if(this.is0()||f===X)return this;if(!d||L.hasPrecomputes(this))return L.wNAFCachedUnsafe(this,f,C.normalizeZ);let{k1neg:a,k1:o,k2neg:v,k2:h}=d.splitScalar(f),w=b,S=b,N=this;for(;o>xt||h>xt;)o&X&&(w=w.add(N)),h&X&&(S=S.add(N)),N=N.double(),o>>=X,h>>=X;return a&&(w=w.negate()),v&&(S=S.negate()),S=new C(r.mul(S.px,d.beta),S.py,S.pz),w.add(S)}multiply(f){let{endo:d,n:l}=e;mt("scalar",f,X,l);let b,a;if(d){let{k1neg:o,k1:v,k2neg:h,k2:w}=d.splitScalar(f),{p:S,f:N}=this.wNAF(v),{p:E,f:_}=this.wNAF(w);S=L.constTimeNegate(o,S),E=L.constTimeNegate(h,E),E=new C(r.mul(E.px,d.beta),E.py,E.pz),b=S.add(E),a=N.add(_)}else{let{p:o,f:v}=this.wNAF(f);b=o,a=v}return C.normalizeZ([b,a])[0]}multiplyAndAddUnsafe(f,d,l){let b=C.BASE,a=(v,h)=>h===xt||h===X||!v.equals(b)?v.multiplyUnsafe(h):v.multiply(h),o=a(this,d).add(a(f,l));return o.is0()?void 0:o}toAffine(f){return Z(this,f)}isTorsionFree(){let{h:f,isTorsionFree:d}=e;if(f===X)return!0;if(d)return d(C,this);throw new Error("isTorsionFree() has not been declared for the elliptic curve")}clearCofactor(){let{h:f,clearCofactor:d}=e;return f===X?this:d?d(C,this):this.multiplyUnsafe(e.h)}toRawBytes(f=!0){return It("isCompressed",f),this.assertValidity(),i(C,this,f)}toHex(f=!0){return It("isCompressed",f),St(this.toRawBytes(f))}}C.BASE=new C(e.Gx,e.Gy,r.ONE),C.ZERO=new C(r.ZERO,r.ONE,r.ZERO);let{endo:Q,nBitLength:W}=e,L=ze(C,Q?Math.ceil(W/2):W);return{CURVE:e,ProjectivePoint:C,normPrivateKeyToScalar:k,weierstrassEquation:u,isWithinCurveOrder:O}}function Yr(t){let e=ce(t);return Et(e,{hash:"hash",hmac:"function",randomBytes:"function"},{bits2int:"function",bits2int_modN:"function",lowS:"boolean"}),Object.freeze({lowS:!0,...e})}function Fe(t){let e=Yr(t),{Fp:r,n,nByteLength:i,nBitLength:s}=e,u=r.BYTES+1,g=2*r.BYTES+1;function c(E){return $(E,n)}function I(E){return Vt(E,n)}let{ProjectivePoint:O,normPrivateKeyToScalar:k,weierstrassEquation:V,isWithinCurveOrder:Z}=Kr({...e,toBytes(E,_,H){let P=_.toAffine(),R=r.toBytes(P.x),q=Ot;return It("isCompressed",H),H?q(Uint8Array.from([_.hasEvenY()?2:3]),R):q(Uint8Array.from([4]),R,r.toBytes(P.y))},fromBytes(E){let _=E.length,H=E[0],P=E.subarray(1);if(_===u&&(H===2||H===3)){let R=ht(P);if(!qt(R,X,r.ORDER))throw new Error("Point is not on curve");let q=V(R),j;try{j=r.sqrt(q)}catch(nt){let p=nt instanceof Error?": "+nt.message:"";throw new Error("Point is not on curve"+p)}let z=(j&X)===X;return(H&1)===1!==z&&(j=r.neg(j)),{x:R,y:j}}else if(_===g&&H===4){let R=r.fromBytes(P.subarray(0,r.BYTES)),q=r.fromBytes(P.subarray(r.BYTES,2*r.BYTES));return{x:R,y:q}}else{let R=u,q=g;throw new Error("invalid Point, expected length of "+R+", or uncompressed "+q+", got "+_)}}});function K(E){let _=n>>X;return E>_}function C(E){return K(E)?c(-E):E}let Q=(E,_,H)=>ht(E.slice(_,H));class W{constructor(_,H,P){mt("r",_,X,n),mt("s",H,X,n),this.r=_,this.s=H,P!=null&&(this.recovery=P),Object.freeze(this)}static fromCompact(_){let H=i;return _=rt("compactSignature",_,H*2),new W(Q(_,0,H),Q(_,H,2*H))}static fromDER(_){let{r:H,s:P}=dt.toSig(rt("DER",_));return new W(H,P)}assertValidity(){}addRecoveryBit(_){return new W(this.r,this.s,_)}recoverPublicKey(_){let{r:H,s:P,recovery:R}=this,q=b(rt("msgHash",_));if(R==null||![0,1,2,3].includes(R))throw new Error("recovery id invalid");let j=R===2||R===3?H+e.n:H;if(j>=r.ORDER)throw new Error("recovery id 2 or 3 invalid");let z=(R&1)===0?"02":"03",J=O.fromHex(z+ue(j,r.BYTES)),nt=I(j),p=c(-q*nt),y=c(P*nt),x=O.BASE.multiplyAndAddUnsafe(J,p,y);if(!x)throw new Error("point at infinify");return x.assertValidity(),x}hasHighS(){return K(this.s)}normalizeS(){return this.hasHighS()?new W(this.r,c(-this.s),this.recovery):this}toDERRawBytes(){return Tt(this.toDERHex())}toDERHex(){return dt.hexFromSig(this)}toCompactRawBytes(){return Tt(this.toCompactHex())}toCompactHex(){let _=i;return ue(this.r,_)+ue(this.s,_)}}let L={isValidPrivateKey(E){try{return k(E),!0}catch{return!1}},normPrivateKeyToScalar:k,randomPrivateKey:()=>{let E=ne(e.n);return Ke(e.randomBytes(E),e.n)},precompute(E=8,_=O.BASE){return _._setWindowSize(E),_.multiply(BigInt(3)),_}};function A(E,_=!0){return O.fromPrivateKey(E).toRawBytes(_)}function f(E){if(typeof E=="bigint")return!1;if(E instanceof O)return!0;let H=rt("key",E).length,P=r.BYTES,R=P+1,q=2*P+1;if(!(e.allowedPrivateKeyLengths||i===R))return H===R||H===q}function d(E,_,H=!0){if(f(E)===!0)throw new Error("first arg must be private key");if(f(_)===!1)throw new Error("second arg must be public key");return O.fromHex(_).multiply(k(E)).toRawBytes(H)}let l=e.bits2int||function(E){if(E.length>8192)throw new Error("input is too large");let _=ht(E),H=E.length*8-s;return H>0?_>>BigInt(H):_},b=e.bits2int_modN||function(E){return c(l(E))},a=Bt(s);function o(E){return mt("num < 2^"+s,E,xt,a),yt(E,i)}function v(E,_,H=h){if(["recovered","canonical"].some(B=>B in H))throw new Error("sign() legacy options not supported");let{hash:P,randomBytes:R}=e,{lowS:q,prehash:j,extraEntropy:z}=H;q==null&&(q=!0),E=rt("msgHash",E),$e(H),j&&(E=rt("prehashed msgHash",P(E)));let J=b(E),nt=k(_),p=[o(nt),o(J)];if(z!=null&&z!==!1){let B=z===!0?R(r.BYTES):z;p.push(rt("extraEntropy",B))}let y=Ot(...p),x=J;function m(B){let T=l(B);if(!Z(T))return;let U=I(T),M=O.BASE.multiply(T).toAffine(),G=c(M.x);if(G===xt)return;let Y=c(U*c(x+G*nt));if(Y===xt)return;let D=(M.x===G?0:2)|Number(M.y&X),tt=Y;return q&&K(Y)&&(tt=C(Y),D^=1),new W(G,tt,D)}return{seed:y,k2sig:m}}let h={lowS:e.lowS,prehash:!1},w={lowS:e.lowS,prehash:!1};function S(E,_,H=h){let{seed:P,k2sig:R}=v(E,_,H),q=e;return De(q.hash.outputLen,q.nByteLength,q.hmac)(P,R)}O.BASE._setWindowSize(8);function N(E,_,H,P=w){let R=E;_=rt("msgHash",_),H=rt("publicKey",H);let{lowS:q,prehash:j,format:z}=P;if($e(P),"strict"in P)throw new Error("options.strict was renamed to lowS");if(z!==void 0&&z!=="compact"&&z!=="der")throw new Error("format must be compact or der");let J=typeof R=="string"||_t(R),nt=!J&&!z&&typeof R=="object"&&R!==null&&typeof R.r=="bigint"&&typeof R.s=="bigint";if(!J&&!nt)throw new Error("invalid signature, expected Uint8Array, hex string or Signature instance");let p,y;try{if(nt&&(p=new W(R.r,R.s)),J){try{z!=="compact"&&(p=W.fromDER(R))}catch(D){if(!(D instanceof dt.Err))throw D}!p&&z!=="der"&&(p=W.fromCompact(R))}y=O.fromHex(H)}catch{return!1}if(!p||q&&p.hasHighS())return!1;j&&(_=e.hash(_));let{r:x,s:m}=p,B=b(_),T=I(m),U=c(B*T),M=c(x*T),G=O.BASE.multiplyAndAddUnsafe(y,U,M)?.toAffine();return G?c(G.x)===x:!1}return{CURVE:e,getPublicKey:A,getSharedSecret:d,sign:S,verify:N,ProjectivePoint:O,Signature:W,utils:L}}function Wr(t){return{hash:t,hmac:(e,...r)=>Kt(t,e,Be(...r)),randomBytes:Ee}}function tr(t,e){let r=n=>Fe({...t,...Wr(n)});return{...r(e),create:r}}var nr=BigInt("0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f"),er=BigInt("0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"),Xr=BigInt(0),Qr=BigInt(1),de=BigInt(2),rr=(t,e)=>(t+e/de)/e;function zr(t){let e=nr,r=BigInt(3),n=BigInt(6),i=BigInt(11),s=BigInt(22),u=BigInt(23),g=BigInt(44),c=BigInt(88),I=t*t*t%e,O=I*I*t%e,k=ot(O,r,e)*O%e,V=ot(k,r,e)*O%e,Z=ot(V,de,e)*I%e,K=ot(Z,i,e)*Z%e,C=ot(K,s,e)*K%e,Q=ot(C,g,e)*C%e,W=ot(Q,c,e)*Q%e,L=ot(W,g,e)*C%e,A=ot(L,r,e)*O%e,f=ot(A,u,e)*K%e,d=ot(f,n,e)*I%e,l=ot(d,de,e);if(!xe.eql(xe.sqr(l),t))throw new Error("Cannot find square root");return l}var xe=Ht(nr,void 0,void 0,{sqrt:zr}),or=tr({a:Xr,b:BigInt(7),Fp:xe,n:er,Gx:BigInt("55066263022277343669578718895168534326250603453777594175500187360389116729240"),Gy:BigInt("32670510020758816978083085130507043184471273380659243275938904335757337482424"),h:BigInt(1),lowS:!0,endo:{beta:BigInt("0x7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee"),splitScalar:t=>{let e=er,r=BigInt("0x3086d221a7d46bcde86c90e49284eb15"),n=-Qr*BigInt("0xe4437ed6010e88286f547fa90abfe4c3"),i=BigInt("0x114ca50f7a8e2f3f657c1108d9d44cfd8"),s=r,u=BigInt("0x100000000000000000000000000000000"),g=rr(s*t,e),c=rr(-n*t,e),I=$(t-g*r-c*i,e),O=$(-g*n-c*s,e),k=I>u,V=O>u;if(k&&(I=e-I),V&&(O=e-O),I>u||O>u)throw new Error("splitScalar: Endomorphism failed, k="+t);return{k1neg:k,k1:I,k2neg:V,k2:O}}}},ke);var Jr=BigInt(0),kt=BigInt(1),$r=BigInt(2),Fr=BigInt(7),tn=BigInt(256),en=BigInt(113),ar=[],fr=[],cr=[];for(let t=0,e=kt,r=1,n=0;t<24;t++){[r,n]=[n,(2*r+3*n)%5],ar.push(2*(5*n+r)),fr.push((t+1)*(t+2)/2%64);let i=Jr;for(let s=0;s<7;s++)e=(e<<kt^(e>>Fr)*en)%tn,e&$r&&(i^=kt<<(kt<<BigInt(s))-kt);cr.push(i)}var ur=Se(cr,!0),rn=ur[0],nn=ur[1],ir=(t,e,r)=>r>32?Oe(t,e,r):Le(t,e,r),sr=(t,e,r)=>r>32?He(t,e,r):Te(t,e,r);function on(t,e=24){let r=new Uint32Array(10);for(let n=24-e;n<24;n++){for(let u=0;u<10;u++)r[u]=t[u]^t[u+10]^t[u+20]^t[u+30]^t[u+40];for(let u=0;u<10;u+=2){let g=(u+8)%10,c=(u+2)%10,I=r[c],O=r[c+1],k=ir(I,O,1)^r[g],V=sr(I,O,1)^r[g+1];for(let Z=0;Z<50;Z+=10)t[u+Z]^=k,t[u+Z+1]^=V}let i=t[2],s=t[3];for(let u=0;u<24;u++){let g=fr[u],c=ir(i,s,g),I=sr(i,s,g),O=ar[u];i=t[O],s=t[O+1],t[O]=c,t[O+1]=I}for(let u=0;u<50;u+=10){for(let g=0;g<10;g++)r[g]=t[u+g];for(let g=0;g<10;g++)t[u+g]^=~r[(g+2)%10]&r[(g+4)%10]}t[0]^=rn[n],t[1]^=nn[n]}ft(r)}var ge=class t extends gt{constructor(e,r,n,i=!1,s=24){if(super(),this.pos=0,this.posOut=0,this.finished=!1,this.destroyed=!1,this.enableXOF=!1,this.blockLen=e,this.suffix=r,this.outputLen=n,this.enableXOF=i,this.rounds=s,wt(n),!(0<e&&e<200))throw new Error("only keccak-f1600 function is supported");this.state=new Uint8Array(200),this.state32=me(this.state)}clone(){return this._cloneInto()}keccak(){Gt(this.state32),on(this.state32,this.rounds),Gt(this.state32),this.posOut=0,this.pos=0}update(e){ct(this),e=vt(e),at(e);let{blockLen:r,state:n}=this,i=e.length;for(let s=0;s<i;){let u=Math.min(r-this.pos,i-s);for(let g=0;g<u;g++)n[this.pos++]^=e[s++];this.pos===r&&this.keccak()}return this}finish(){if(this.finished)return;this.finished=!0;let{state:e,suffix:r,pos:n,blockLen:i}=this;e[n]^=r,(r&128)!==0&&n===i-1&&this.keccak(),e[i-1]^=128,this.keccak()}writeInto(e){ct(this,!1),at(e),this.finish();let r=this.state,{blockLen:n}=this;for(let i=0,s=e.length;i<s;){this.posOut>=n&&this.keccak();let u=Math.min(n-this.posOut,s-i);e.set(r.subarray(this.posOut,this.posOut+u),i),this.posOut+=u,i+=u}return e}xofInto(e){if(!this.enableXOF)throw new Error("XOF is not possible for this instance");return this.writeInto(e)}xof(e){return wt(e),this.xofInto(new Uint8Array(e))}digestInto(e){if(Mt(e,this),this.finished)throw new Error("digest() was already called");return this.writeInto(e),this.destroy(),e}digest(){return this.digestInto(new Uint8Array(this.outputLen))}destroy(){this.destroyed=!0,ft(this.state)}_cloneInto(e){let{blockLen:r,suffix:n,outputLen:i,rounds:s,enableXOF:u}=this;return e||(e=new t(r,n,i,u,s)),e.state32.set(this.state32),e.pos=this.pos,e.posOut=this.posOut,e.finished=this.finished,e.rounds=s,e.suffix=n,e.outputLen=i,e.enableXOF=u,e.destroyed=this.destroyed,e}},sn=(t,e,r)=>Ut(()=>new ge(e,t,r));var lr=sn(1,136,256/8);var pr=Ar(gr());window.Noble={secp256k1:or,keccak_256:lr,qrcode:pr.default};})();
+</script>
+<script>
+/* ============================== CONFIG ============================== */
+const CONFIG = {
+  NAME: "ELSEWHERE",
+  TICKER: "ELSE",
+  CA: "",                                    // $ELSE token address (empty = "CA TBA")
+  LAUNCHPAD: "https://montramarkets.xyz",    // set to https://montramarkets.xyz/token/<CA>
+  SAFE: "",                                  // 2-of-3 Safe receiving creator fees
+  ANNOUNCER: "0x0000000000000000000000000000000000000000", // ERC5564Announcer on Elysium
+  ANNOUNCER_FROM_BLOCK: 0,                   // deploy block of the Announcer (scan start)
+  X: "https://x.com/",
+  EXPLORER: "https://elysium.kinetiq.xyz",
+  CHAIN_ID: 99901,
+  RPC: "https://rpc.elysium.kinetiq.xyz",
+  MAX_PAY_HYPE: "5",                         // v1 cap per payment
+  LOG_CHUNK: 50000,                          // blocks per eth_getLogs request
+  SIGN_MESSAGE: "ELSEWHERE stealth keys v1\n\nSign to derive your ELSEWHERE spending and viewing keys for Elysium (chain 99901).\n\nThis is free and sends nothing. Only sign this on the ELSEWHERE site: anyone with this signature can find and spend your stealth payments.",
+};
+/* ==================================================================== */
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const { secp256k1: SECP, keccak_256: K, qrcode } = window.Noble;
+const N = SECP.CURVE.n, PT = SECP.ProjectivePoint;
+const ZERO = "0x0000000000000000000000000000000000000000";
+const isAddr = a => /^0x[0-9a-fA-F]{40}$/.test(a || "");
+const live = a => isAddr(a) && a.toLowerCase() !== ZERO;
+const short = a => a && a.length > 14 ? a.slice(0, 8) + "…" + a.slice(-6) : a;
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const unhex = h => { h = h.replace(/^0x/, ""); if (h.length % 2) h = "0" + h; const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; };
+const bn = b => BigInt("0x" + (hex(b) || "0"));
+const b32 = n => unhex(n.toString(16).padStart(64, "0"));
+const w = (n) => BigInt(n).toString(16).padStart(64, "0");
+const utf8 = s => new TextEncoder().encode(s);
+const CHAIN_HEX = "0x" + CONFIG.CHAIN_ID.toString(16);
+
+/* ---------- ERC-5564 scheme 1 core ---------- */
+function checksum(addrHex) {
+  const a = addrHex.toLowerCase().replace(/^0x/, ""), h = hex(K(utf8(a)));
+  return "0x" + [...a].map((c, i) => parseInt(h[i], 16) >= 8 ? c.toUpperCase() : c).join("");
+}
+function pubToAddress(pubBytes) {
+  const u = PT.fromHex(pubBytes).toRawBytes(false).slice(1);
+  return checksum(hex(K(u).slice(12)));
+}
+function scalar(bytes) { const x = bn(bytes) % N; if (x === 0n) throw new Error("bad scalar"); return x; }
+// Umbra-style: keys = keccak256(r), keccak256(s) of the signature
+function keysFromSignature(sigHex) {
+  const s = unhex(sigHex); if (s.length < 64) throw new Error("bad signature");
+  const spend = scalar(K(s.slice(0, 32))), view = scalar(K(s.slice(32, 64)));
+  return keysFromPrivs(spend, view);
+}
+function keysFromPrivs(spend, view) {
+  const spendPub = SECP.getPublicKey(b32(spend), true), viewPub = SECP.getPublicKey(b32(view), true);
+  return { spend, view, spendPub, viewPub, meta: "st:eth:0x" + hex(spendPub) + hex(viewPub) };
+}
+function parseMeta(str) {
+  const m = (str || "").trim().match(/^(?:st:eth:)?0x([0-9a-fA-F]{132})$/);
+  if (!m) throw new Error("Not a valid st:eth:0x… meta-address");
+  const b = unhex(m[1]), spendPub = b.slice(0, 33), viewPub = b.slice(33);
+  PT.fromHex(spendPub); PT.fromHex(viewPub); // validates points
+  return { spendPub, viewPub };
+}
+// sender side
+function generateStealth(meta, ephPriv) {
+  const { spendPub, viewPub } = typeof meta === "string" ? parseMeta(meta) : meta;
+  const eph = ephPriv || SECP.utils.randomPrivateKey();
+  const ephPub = SECP.getPublicKey(eph, true);
+  const h = K(SECP.getSharedSecret(eph, viewPub, true));
+  const P = PT.fromHex(spendPub).add(PT.BASE.multiply(scalar(h)));
+  return { stealth: pubToAddress(P.toRawBytes(true)), ephPub, viewTag: h[0] };
+}
+// recipient side: returns stealth private key (bigint) or null
+function checkAnnouncement(keys, ephPub, viewTag, stealth) {
+  const h = K(SECP.getSharedSecret(b32(keys.view), ephPub, true));
+  if (viewTag != null && h[0] !== viewTag) return null;
+  const p = (keys.spend + scalar(h)) % N;
+  const addr = pubToAddress(SECP.getPublicKey(b32(p), true));
+  return addr.toLowerCase() === stealth.toLowerCase() ? p : null;
+}
+
+/* ---------- ABI ---------- */
+const SEL_ANNOUNCE = hex(K(utf8("announce(uint256,address,bytes,bytes)")).slice(0, 4));
+const TOPIC_ANN = "0x" + hex(K(utf8("Announcement(uint256,address,address,bytes,bytes)")));
+const padR = b => { const h = hex(b); return h + "0".repeat((64 - (h.length % 64)) % 64); };
+function encodeAnnounce(stealth, ephPub, metadata) {
+  const e = padR(ephPub), off2 = 0x80 + 32 + e.length / 2;
+  return "0x" + SEL_ANNOUNCE + w(1) + w(BigInt(stealth)) + w(0x80) + w(off2) + w(ephPub.length) + e + w(metadata.length) + padR(metadata);
+}
+function decodeBytesPair(dataHex) {
+  const d = dataHex.replace(/^0x/, ""), word = i => d.substr(i * 2, 64);
+  const rd = off => { const len = parseInt(word(off), 16); return unhex(d.substr((off + 32) * 2, len * 2)); };
+  return [rd(parseInt(word(0), 16)), rd(parseInt(word(32), 16))];
+}
+
+/* ---------- self-test (console) ---------- */
+(function selfTest() {
+  try {
+    const k = keysFromPrivs(scalar(SECP.utils.randomPrivateKey()), scalar(SECP.utils.randomPrivateKey()));
+    const back = parseMeta(k.meta);
+    let ok = hex(back.spendPub) === hex(k.spendPub);
+    for (let i = 0; i < 4; i++) {
+      const g = generateStealth(k.meta);
+      const p = checkAnnouncement(k, g.ephPub, g.viewTag, g.stealth);
+      ok = ok && p !== null && pubToAddress(SECP.getPublicKey(b32(p), true)) === g.stealth;
+      // event data = abi.encode(bytes ephPub, bytes metadata): same tail as announce() calldata, offsets shifted by 0x40
+      const cd = encodeAnnounce(g.stealth, g.ephPub, new Uint8Array([g.viewTag])).slice(10), ws = cd.slice(128);
+      const evData = "0x" + w(BigInt("0x" + ws.slice(0, 64)) - 64n) + w(BigInt("0x" + ws.slice(64, 128)) - 64n) + ws.slice(128);
+      const [e2, m2] = decodeBytesPair(evData);
+      ok = ok && hex(e2) === hex(g.ephPub) && m2[0] === g.viewTag;
+    }
+    const other = keysFromPrivs(scalar(SECP.utils.randomPrivateKey()), scalar(SECP.utils.randomPrivateKey()));
+    const g = generateStealth(k.meta); ok = ok && checkAnnouncement(other, g.ephPub, null, g.stealth) === null;
+    console.log(`[ELSEWHERE self-test] stealth privkey path == pubkey path: ${ok ? "PASS" : "FAIL"}`);
+    window.ELSEWHERE_SELFTEST = ok;
+  } catch (e) { console.error("[ELSEWHERE self-test] FAIL", e); window.ELSEWHERE_SELFTEST = false; }
+})();
+
+/* ---------- UI helpers ---------- */
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); };
+async function copy(text, msg = "Copied") {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = 0; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast(msg);
+}
+const setSt = (el, cls, txt) => { el.className = "st " + cls; el.textContent = txt; };
+const txLink = h => `<a href="${CONFIG.EXPLORER}/tx/${h}" target="_blank" rel="noopener">${short(h)} ↗</a>`;
+const addrLink = a => `<a class="xl" href="${CONFIG.EXPLORER}/address/${a}" target="_blank" rel="noopener">${short(a)} ↗</a>`;
+$$("[data-href]").forEach(el => { const v = CONFIG[el.dataset.href]; if (v) el.href = v; });
+function fmtHype(wei, dp = 4) { const s = wei.toString().padStart(19, "0"); const n = Number(s.slice(0, -18) + "." + s.slice(-18)); return n.toLocaleString("en-US", { maximumFractionDigits: dp }); }
+function parseHype(str) {
+  const m = (str || "").trim().match(/^(\d*)(?:\.(\d{0,18}))?$/); if (!m || (!m[1] && !m[2])) throw new Error("Enter an amount in HYPE");
+  return BigInt(m[1] || "0") * 10n ** 18n + BigInt((m[2] || "").padEnd(18, "0") || "0");
+}
+
+/* ---------- tabs + routing ---------- */
+function showTab(t) {
+  $$(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  $$(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === t));
+}
+$$(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$$("[data-go]").forEach(a => a.addEventListener("click", () => showTab(a.dataset.go)));
+function route() {
+  const m = location.hash.match(/^#pay=(.+)$/);
+  if (m) { $("#payMeta").value = decodeURIComponent(m[1]); showTab("pay"); setTimeout(() => $("#app").scrollIntoView(), 50); preview(true); }
+}
+addEventListener("hashchange", route);
+
+/* ---------- RPC: public RPC first, wallet as fallback ---------- */
+let rid = 0;
+async function rpc(method, params = []) {
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch(CONFIG.RPC, { method: "POST", headers: { "content-type": "application/json" }, signal: ctl.signal, body: JSON.stringify({ jsonrpc: "2.0", id: ++rid, method, params }) });
+    clearTimeout(to); const j = await r.json(); if (j.error) throw Object.assign(new Error(j.error.message), { rpc: true }); return j.result;
+  } catch (e) {
+    if (e.rpc) throw e;
+    if (window.ethereum && account && (await chainOk())) return window.ethereum.request({ method, params });
+    throw e;
+  }
+}
+
+/* ---------- wallet ---------- */
+let account = null, keys = null;
+const eth = () => { if (!window.ethereum) { toast("No wallet found. Install a browser wallet."); throw new Error("no wallet"); } return window.ethereum; };
+async function chainOk() { try { return (await window.ethereum.request({ method: "eth_chainId" })).toLowerCase() === CHAIN_HEX; } catch { return false; } }
+async function ensureChain() {
+  if (await chainOk()) return;
+  try { await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] }); }
+  catch (e) {
+    if (e.code === 4902 || /unrecognized|not added|unknown chain/i.test(e.message || "")) await addChain();
+    else throw e;
+  }
+}
+async function addChain() {
+  await eth().request({ method: "wallet_addEthereumChain", params: [{ chainId: CHAIN_HEX, chainName: "Elysium", nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 }, rpcUrls: [CONFIG.RPC], blockExplorerUrls: [CONFIG.EXPLORER] }] });
+}
+async function connect() {
+  const accs = await eth().request({ method: "eth_requestAccounts" });
+  account = checksum(accs[0]); await ensureChain(); paintWallet(); return account;
+}
+function paintWallet() {
+  $("#connectBtn").textContent = account ? short(account) : "Connect wallet";
+  chainOk().then(ok => { $("#netDot").classList.toggle("off", !(account && ok)); $("#netLbl").textContent = account && !ok ? "Wrong network" : "Elysium · 99901"; });
+}
+$("#connectBtn").addEventListener("click", () => connect().catch(e => toast(e.message || "Connection cancelled")));
+if (window.ethereum && window.ethereum.on) { window.ethereum.on("accountsChanged", a => { account = a[0] ? checksum(a[0]) : null; keys = null; paintWallet(); }); window.ethereum.on("chainChanged", paintWallet); }
+[$("#addChain"), $("#addChain2")].forEach(b => b.addEventListener("click", e => { e.preventDefault(); addChain().then(() => toast("Elysium added")).catch(() => toast("Request cancelled")); }));
+
+async function deriveKeys() {
+  if (!account) await connect();
+  const msgHex = "0x" + hex(utf8(CONFIG.SIGN_MESSAGE));
+  const sig = await eth().request({ method: "personal_sign", params: [msgHex, account] });
+  keys = keysFromSignature(sig); return keys;
+}
+
+/* ---------- GET ---------- */
+function payLink(meta) { return location.href.split("#")[0] + "#pay=" + meta; }
+function renderQR(text) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  $("#qr").innerHTML = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code of your pay link"><path d="${d}" fill="#141414"/></svg>`;
+}
+$("#deriveBtn").addEventListener("click", async () => {
+  try {
+    const k = await deriveKeys();
+    const o = $("#metaOut"); o.classList.remove("empty");
+    o.innerHTML = `<span style="color:var(--muted)">st:eth:0x</span><span>${hex(k.spendPub)}</span><span style="color:var(--sig)">${hex(k.viewPub)}</span>`;
+    $("#copyMeta").disabled = $("#copyLink").disabled = false; renderQR(payLink(k.meta)); toast("Keys derived in your browser");
+  } catch (e) { toast(e.message || "Signature cancelled"); }
+});
+$("#copyMeta").addEventListener("click", () => keys && copy(keys.meta, "Meta-address copied"));
+$("#copyLink").addEventListener("click", () => keys && copy(payLink(keys.meta), "Pay link copied"));
+
+/* ---------- PAY ---------- */
+let pending = null;
+$("#capLbl").textContent = "cap " + CONFIG.MAX_PAY_HYPE + " HYPE per payment";
+function preview(quiet) {
+  try {
+    const g = generateStealth($("#payMeta").value);
+    pending = { ...g, done1: null, done2: null };
+    $("#payKv").innerHTML = `<dt>One-time address</dt><dd>${g.stealth}</dd><dt>Ephemeral key</dt><dd>0x${hex(g.ephPub)}</dd><dt>View tag</dt><dd>0x${g.viewTag.toString(16).padStart(2, "0")}</dd>`;
+    setSt($("#s1"), "off", "ready"); setSt($("#s2"), live(CONFIG.ANNOUNCER) ? "off" : "pending", live(CONFIG.ANNOUNCER) ? "ready" : "not deployed yet");
+    $("#payBtn").textContent = "Send & announce";
+    return g;
+  } catch (e) { pending = null; if (!quiet) toast(e.message); return null; }
+}
+$("#previewBtn").addEventListener("click", () => preview());
+$("#payMeta").addEventListener("change", () => preview(true));
+function payGate() {
+  const n = $("#payNote");
+  if (!live(CONFIG.ANNOUNCER)) { $("#payBtn").disabled = true; n.style.display = "block"; n.textContent = "Sending is off until the ERC-5564 Announcer is deployed on Elysium. Without the announcement the recipient could not find the payment. You can still preview one-time addresses."; }
+  else { $("#payBtn").disabled = false; n.style.display = "none"; }
+}
+payGate();
+async function announce() {
+  setSt($("#s2"), "pending", "confirm in wallet");
+  const data = encodeAnnounce(pending.stealth, pending.ephPub, new Uint8Array([pending.viewTag]));
+  const h = await eth().request({ method: "eth_sendTransaction", params: [{ from: account, to: CONFIG.ANNOUNCER, data }] });
+  pending.done2 = h; $("#s2").outerHTML = `<span id="s2" class="st">${txLink(h)}</span>`;
+}
+$("#payBtn").addEventListener("click", async () => {
+  try {
+    if (pending && pending.done1 && !pending.done2) { await announce(); toast("Announced. The recipient can now find it."); $("#payBtn").textContent = "Send & announce"; pending = null; return; }
+    const value = parseHype($("#payAmt").value);
+    if (value <= 0n) throw new Error("Enter an amount above 0");
+    if (value > parseHype(CONFIG.MAX_PAY_HYPE)) throw new Error(`v1 cap is ${CONFIG.MAX_PAY_HYPE} HYPE per payment`);
+    if (!preview()) return;
+    await connect();
+    setSt($("#s1"), "pending", "confirm in wallet");
+    const h1 = await eth().request({ method: "eth_sendTransaction", params: [{ from: account, to: pending.stealth, value: "0x" + value.toString(16) }] });
+    pending.done1 = h1; $("#s1").outerHTML = `<span id="s1" class="st">${txLink(h1)}</span>`;
+    try { await announce(); toast("Sent and announced"); pending = null; }
+    catch (e) { setSt($("#s2"), "pending", "not sent"); $("#payBtn").textContent = "Retry announcement"; toast("HYPE sent, but the announcement failed. Retry it."); }
+  } catch (e) { toast(e.message || "Cancelled"); if (pending && !pending.done1) setSt($("#s1"), "off", "ready"); }
+});
+
+/* ---------- RECEIVE ---------- */
+$("#scanBtn").addEventListener("click", async () => {
+  const btn = $("#scanBtn");
+  try {
+    if (!live(CONFIG.ANNOUNCER)) { toast("The Announcer is not deployed yet. Nothing to scan."); return; }
+    if (!keys) await deriveKeys();
+    btn.disabled = true; $("#found").innerHTML = ""; let n = 0;
+    const latest = Number(await rpc("eth_blockNumber")), start = Number(CONFIG.ANNOUNCER_FROM_BLOCK) || 0;
+    let from = start, chunk = CONFIG.LOG_CHUNK;
+    while (from <= latest) {
+      const to = Math.min(latest, from + chunk - 1);
+      let logs;
+      try { logs = await rpc("eth_getLogs", [{ address: CONFIG.ANNOUNCER, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16), topics: [TOPIC_ANN, "0x" + w(1)] }]); }
+      catch (e) { if (chunk > 500) { chunk = Math.floor(chunk / 2); continue; } throw e; }
+      for (const l of logs) {
+        try {
+          const stealth = checksum("0x" + l.topics[2].slice(26)), [ephPub, meta] = decodeBytesPair(l.data);
+          if (!meta.length) continue;
+          const p = checkAnnouncement(keys, ephPub, meta[0], stealth);
+          if (p !== null) { n++; addFound(stealth, p, l); }
+        } catch {}
+      }
+      $("#scanBar").style.width = ((to - start + 1) / (latest - start + 1) * 100).toFixed(1) + "%";
+      $("#scanLbl").textContent = `block ${to.toLocaleString("en-US")} / ${latest.toLocaleString("en-US")}`;
+      from = to + 1;
+    }
+    $("#foundN").textContent = n;
+    if (!n) $("#found").innerHTML = `<div class="out empty">No payments to you yet.</div>`;
+    toast(`Scan done · ${n} found`);
+  } catch (e) { toast(e.message || "Scan failed"); }
+  finally { btn.disabled = false; }
+});
+async function addFound(stealth, priv, log) {
+  const el = document.createElement("div"); el.className = "fi";
+  el.innerHTML = `<div class="top"><span class="bal">… HYPE</span>${addrLink(stealth)}</div>
+    <div style="color:var(--muted);margin-top:6px">block ${parseInt(log.blockNumber, 16).toLocaleString("en-US")} · ${txLink(log.transactionHash)}</div>
+    <div class="row"><button class="btn btn-ghost btn-sm" data-x>Export key</button></div><div class="key"></div>`;
+  $("#found").appendChild(el); $("#foundN").textContent = $$(".fi").length;
+  rpc("eth_getBalance", [stealth, "latest"]).then(b => $(".bal", el).textContent = fmtHype(BigInt(b)) + " HYPE").catch(() => $(".bal", el).textContent = "balance —");
+  $("[data-x]", el).addEventListener("click", () => {
+    if (!confirm("Show the private key of this one-time address?\n\nAnyone who sees it can take the funds. Don't screenshot or paste it anywhere except your own wallet.\n\nMoving these funds to your main wallet links the two onchain.")) return;
+    const k = "0x" + priv.toString(16).padStart(64, "0"), box = $(".key", el);
+    box.textContent = k; box.classList.add("on"); copy(k, "Private key copied. Import it into your wallet.");
+  });
+}
+
+/* ---------- token / contracts / status ---------- */
+(function paintToken() {
+  const has = live(CONFIG.CA);
+  $("#caText").textContent = has ? short(CONFIG.CA) : "CA TBA";
+  $("#caCopy").setAttribute("aria-disabled", !has); $("#caExp").setAttribute("aria-disabled", !has);
+  if (has) { $("#caExp").href = `${CONFIG.EXPLORER}/address/${CONFIG.CA}`; $("#caCopy").onclick = () => copy(CONFIG.CA, "$ELSE CA copied"); }
+  $("#caBuy").href = $("#fBuy").href = CONFIG.LAUNCHPAD;
+  const rows = [
+    ["ERC-5564 Announcer", "Standard, no owner. Only emits events.", CONFIG.ANNOUNCER],
+    ["$ELSE token", "Montra launch, HYPE pair, 1B supply", CONFIG.CA],
+    ["Fee Safe (2-of-3)", "Creator fees → weekly buyback & burn", CONFIG.SAFE],
+  ];
+  $("#ctbl").innerHTML = `<div class="tr h"><div>Contract</div><div>Address</div><div>Status</div><div>Explorer</div></div>` + rows.map(([n, d, a], i) => `<div class="tr"><div><div class="nm">${n}</div><div class="ds">${d}</div></div>
+    <div class="ad">${live(a) ? short(a) : "—"}</div><div>${live(a) ? '<span class="st">live</span>' : `<span class="st pending">${i ? "TBA" : "not deployed yet"}</span>`}</div>
+    <div>${live(a) ? addrLink(a) : '<span class="xl" style="opacity:.4">TBA</span>'}</div></div>`).join("");
+  const pills = [["Stealth math runs in your browser", true], ["Self-test passes", window.ELSEWHERE_SELFTEST], ["Announcer", live(CONFIG.ANNOUNCER)], ["$ELSE on Montra", live(CONFIG.CA)], ["Names & relayer: roadmap", false]];
+  $("#fpills").innerHTML = pills.map(([l, ok]) => `<span class="st ${ok ? "" : "pending"}">${l}${ok || l.includes("roadmap") ? "" : ": soon"}</span>`).join("");
+})();
+
+/* ---------- live block + strip ---------- */
+const LINES = ["One address to share", "Every payment lands elsewhere", "ERC-5564 · scheme 1", "Keys never leave your browser", "Amounts are public. Who got paid isn't", "No mixer. No pool. Just math"];
+function strip(extra) { const s = [...(extra ? [extra] : []), ...LINES].map(x => `<span>${x}</span>`).join(""); $("#track").innerHTML = s + s + s; }
+strip();
+async function tick() {
+  try { const b = Number(await rpc("eth_blockNumber")); $("#blk").textContent = b.toLocaleString("en-US"); $("#dot").classList.remove("off"); $("#rpcLbl").textContent = `Live · Elysium block ${b.toLocaleString("en-US")} · ${new Date().toLocaleTimeString()}`; }
+  catch { $("#dot").classList.add("off"); $("#rpcLbl").textContent = "Public RPC unreachable from this browser right now."; }
+}
+tick(); setInterval(() => !document.hidden && tick(), 15000);
+
+/* ---------- hero demo address: a fresh real one-time address every few seconds ---------- */
+(function demo() {
+  const k = keysFromPrivs(scalar(SECP.utils.randomPrivateKey()), scalar(SECP.utils.randomPrivateKey())), el = $("#demoAddr");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function next() {
+    const a = generateStealth(k.meta).stealth, chars = "0123456789abcdef", t0 = performance.now();
+    if (reduce) { el.textContent = a; return; }
+    (function f(t) { const p = Math.min(1, (t - t0) / 700), n = Math.floor(a.length * p);
+      el.textContent = a.slice(0, n) + [...a.slice(n)].map(() => chars[Math.random() * 16 | 0]).join(""); if (p < 1) requestAnimationFrame(f); })(t0);
+  }
+  next(); setInterval(() => !document.hidden && next(), 3200);
+})();
+
+/* ---------- motion ---------- */
+const hdr = $("#hdr"); addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 40), { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .1 });
+$$(".reveal").forEach(el => io.observe(el));
+
+/* hero field: hex address rows; characters drift right and land "elsewhere" in orange; redaction bars */
+(function field() {
+  const cv = $("#field"), ctx = cv.getContext("2d"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, DPR, rows = [], flyers = [], bars = [], vis = true, last = 0, fs, lh, cw;
+  const HEX = "0123456789abcdef";
+  const rnd = n => Array.from({ length: n }, () => HEX[Math.random() * 16 | 0]).join("");
+  function resize() {
+    DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fs = W < 700 ? 11 : 13; lh = fs * 2.1; ctx.font = `400 ${fs}px "JetBrains Mono", ui-monospace, monospace`; cw = ctx.measureText("0").width;
+    const cols = Math.ceil(W / cw) + 2; rows = [];
+    for (let y = lh; y < H + lh; y += lh) rows.push({ y, s: ("0x" + rnd(cols)).split(""), off: Math.random() * cw * 40, sp: (Math.random() * .15 + .05) * (Math.random() < .5 ? 1 : -1) });
+    bars = rows.filter(() => Math.random() < .14).map(r => ({ r, x: Math.random() * W, len: (6 + Math.random() * 16) * cw, a: 0, t: Math.random() * 400 }));
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!vis) return; const mob = W < 700; if (now - last < (mob ? 40 : 22)) return; last = now;
+    ctx.clearRect(0, 0, W, H); ctx.font = `400 ${fs}px "JetBrains Mono", ui-monospace, monospace`; ctx.textBaseline = "middle";
+    for (const r of rows) {
+      if (!reduce) r.off += r.sp;
+      const shift = ((r.off % cw) + cw) % cw, base = Math.floor(r.off / cw);
+      if (!reduce && Math.random() < .05) r.s[Math.random() * r.s.length | 0] = HEX[Math.random() * 16 | 0];
+      ctx.fillStyle = "rgba(20,20,20,.075)";
+      for (let i = 0; i < r.s.length; i++) ctx.fillText(r.s[((i + base) % r.s.length + r.s.length) % r.s.length], i * cw - shift, r.y);
+      if (!reduce && Math.random() < (mob ? .004 : .007) && flyers.length < 40) {
+        const x = Math.random() * W * .9; flyers.push({ x, y: r.y, vx: 1.5 + Math.random() * 3, vy: (Math.random() - .5) * .6, c: HEX[Math.random() * 16 | 0], life: 0, max: 70 + Math.random() * 90 });
+      }
+    }
+    for (const b of bars) { b.t += 1; const a = Math.min(1, Math.max(0, Math.sin(b.t / 120))); if (a <= .01 && Math.random() < .01) { b.x = Math.random() * W; } ctx.fillStyle = `rgba(20,20,20,${.82 * a})`; ctx.fillRect(b.x, b.r.y - fs * .6, b.len, fs * 1.2); }
+    for (let i = flyers.length - 1; i >= 0; i--) {
+      const f = flyers[i]; f.life++; f.x += f.vx; f.y += f.vy; f.vx *= .985;
+      const p = f.life / f.max, a = p < .8 ? 1 : (1 - p) / .2;
+      ctx.fillStyle = `rgba(255,74,28,${.95 * a})`; ctx.fillText(f.c, f.x, f.y);
+      if (p > .2) { ctx.fillStyle = `rgba(255,74,28,${.25 * a})`; ctx.fillText(f.c, f.x - f.vx * 6, f.y - f.vy * 6); }
+      if (f.life >= f.max) flyers.splice(i, 1);
+    }
+  }
+  new IntersectionObserver(e => vis = e[0].isIntersecting).observe(cv);
+  document.addEventListener("visibilitychange", () => vis = !document.hidden);
+  addEventListener("resize", () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 150); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); requestAnimationFrame(frame); });
+})();
+route();
+</script>
+</body>
+</html>
